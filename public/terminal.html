@@ -1136,7 +1136,7 @@ body{padding-top:22px;}
 
 <div class="panel" id="p-dmx">
   <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">👥</span><div><div class="p-title-text">DMX — INDICE DES PETITS TRADERS</div><div class="p-title-sub">Positionnement des particuliers · Signal contrarien</div></div></div>
+    <div class="p-title-left"><span class="p-title-icon">👥</span><div><div class="p-title-text">DMX — DUMB MONEY INDEX</div><div class="p-title-sub">Positionnement retail · Signal contrarien</div></div></div>
     <span class="badge badge-gold">RETAIL</span>
   </div>
   <div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6">Retail &gt;75% LONG → institutionnels probablement <strong style="color:var(--red)">SHORT</strong> · Retail &lt;30% LONG → institutionnels probablement <strong style="color:var(--green)">LONG</strong></div>
@@ -6959,7 +6959,7 @@ function renderS3(){
 
 var FAQ_DATA=[
   {q:"C'est quoi le COT et pourquoi c'est important ?",a:"Le COT (Commitments of Traders) est un rapport hebdomadaire de la CFTC (régulateur US) qui montre les positions des hedge funds sur les marchés à terme. C'est de l'argent intelligent : quand ils sont massivement Long sur l'EUR, le biais institutionnel est haussier. Le retail fait souvent l'inverse → d'où l'intérêt du DMX en complément."},
-  {q:"C'est quoi le DMX — l'indice des petits traders ?",a:"Le DMX mesure le positionnement des particuliers via les données des brokers. Quand le retail est >75% Long sur une paire, les institutionnels sont probablement Short (ils prennent la contrepartie). C'est un signal contrarien : retail extrême Long = prudence, penser Short."},
+  {q:"C'est quoi le DMX — Dumb Money Index ?",a:"Le DMX mesure le positionnement des particuliers via les données des brokers. Quand le retail est >75% Long sur une paire, les institutionnels sont probablement Short (ils prennent la contrepartie). C'est un signal contrarien : retail extrême Long = prudence, penser Short."},
   {q:"Comment interpréter un score PTL 🔥 FORT ?",a:"Un score 4/4 signifie que les 4 critères automatiques de la stratégie sont validés : COT aligné, DMX contrarien, saisonnalité favorable, signal technique confirmé. C'est une alerte de haute probabilité. Mais il faut toujours confirmer sur le chart : structure, pattern, point d'entrée précis. Le terminal scanne, toi tu décides."},
   {q:"À quelle fréquence les données sont-elles mises à jour ?",a:"En version live avec API connectées : Forex/Crypto en temps réel (websocket), Actions toutes les 15 min, COT hebdomadaire (vendredi soir), News toutes les 5 min, Calendrier macro quotidien. Les données actuelles sont simulées pour démonstration."},
   {q:"Quelle est la meilleure heure pour trader avec ce terminal ?",a:"L'overlap Londres + New York (13h00–17h00 UTC, soit 14h–18h Paris en été) est le moment le plus liquide de la semaine. Le volume est maximum sur les majeures. Les sessions sont affichées en temps réel dans la barre du haut. Sydney et Tokyo sont meilleures pour les paires JPY et AUD."},
@@ -7083,6 +7083,7 @@ function addTabGuides(){
   var st=document.createElement('style');st.id='tg-css';st.textContent=CSS;document.head.appendChild(st);
   function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
   Object.keys(TAB_GUIDE).forEach(function(id){
+    if(id==='cot'||id==='dmx'||id==='smart') return;
     var panel=document.getElementById('p-'+id);
     if(!panel||panel.querySelector('.tg-box')) return;
     var g=TAB_GUIDE[id];
@@ -7104,6 +7105,40 @@ function addTabGuides(){
     var tt=panel.querySelector('.p-title-text');
     if(tt) tt.appendChild(dot);
     else if(title) title.appendChild(dot);
+    if(title&&title.parentNode===panel) title.insertAdjacentElement('afterend',box);
+    else panel.insertBefore(box,panel.firstChild);
+  });
+}
+
+/* ═══ BLOC FIXE « C'EST QUOI EN FRANÇAIS ? » — COT, DMX, SMART $ ═══ */
+var TAB_MEANING={
+ 'cot':{en:'COT — Commitments of Traders',fr:'« Engagements des traders »',what:'Un rapport officiel américain, publié chaque semaine, qui montre ce que font les gros investisseurs (les hedge funds) : est-ce qu\'ils achètent ou est-ce qu\'ils vendent ?',use:'Ça sert à savoir de quel côté sont les gros. S\'ils achètent massivement, la hausse est plus probable. S\'ils sont presque tous du même côté (plus de 75–80 %), prudence : le mouvement peut se retourner.',terms:[['Long','Le trader achète : il parie sur la hausse.'],['Short','Le trader vend : il parie sur la baisse.'],['CFTC','Le régulateur américain qui publie ce rapport.'],['Hedge fund','Un fonds professionnel qui gère de gros capitaux.']]},
+ 'dmx':{en:'DMX — Dumb Money Index',fr:'« Indice de l\'argent des amateurs » (dumb money = l\'argent des petits traders, qui se trompent souvent quand ils sont tous d\'accord)',what:'Un indicateur qui montre ce que fait la foule des petits traders particuliers : est-ce qu\'ils sont plutôt acheteurs ou vendeurs ?',use:'Ça sert à prendre le contre-pied de la foule. Si plus de 75 % des particuliers sont acheteurs, c\'est un signal de prudence. Plus le COT et le DMX sont opposés (gros d\'un côté, foule de l\'autre), plus le signal est fort.',terms:[['Retail','Les traders particuliers (toi, moi), par opposition aux institutions.'],['Contrarien','Faire l\'inverse de la majorité quand elle est très unanime.'],['Dumb money','L\'argent des amateurs, opposé au « smart money ».']]},
+ 'smart':{en:'SMART $ — Smart Money',fr:'« L\'argent intelligent » : l\'argent des institutions (banques, grands fonds) qui sont supposées mieux informées',what:'Un outil qui te montre ce que font les institutions sur un actif. Tu tapes un nom (EUR/USD, or, NVDA…) et tu vois qui achète et qui vend.',use:'Ça sert à voir où va l\'argent des gros. Si les institutions et la foule sont opposées, c\'est une information utile pour décider de ton biais.',terms:[['Smart money','L\'argent des institutions : banques et grands fonds.'],['Flux institutionnels','Les achats et ventes des grands acteurs.'],['Dark pool','Marché privé où les institutions échangent de gros volumes sans que le prix bouge tout de suite.']]}
+};
+function addTabMeanings(){
+  var CSS='.mean-box{margin:0 0 16px;border:1px solid rgba(200,160,60,.4);border-radius:12px;background:linear-gradient(135deg,rgba(200,160,60,.1),rgba(255,255,255,.02));padding:16px 18px}'
+   +'.mean-en{font-family:var(--fd);font-size:16px;font-weight:800;color:var(--gold2);letter-spacing:.04em}'
+   +'.mean-fr{font-size:12px;color:var(--text);margin:4px 0 12px;font-style:italic}'
+   +'.mean-row{margin:0 0 10px;font-size:12px;line-height:1.7;color:var(--text)}'
+   +'.mean-row b{display:block;font-size:10px;color:var(--gold2);letter-spacing:.08em;margin-bottom:2px}'
+   +'.mean-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:6px}'
+   +'.mean-terms div{background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--dim);line-height:1.5}'
+   +'.mean-terms div b{display:block;color:var(--gold2);font-size:11px;margin-bottom:2px}';
+  if(!document.getElementById('mean-css')){var st=document.createElement('style');st.id='mean-css';st.textContent=CSS;document.head.appendChild(st);}
+  function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  Object.keys(TAB_MEANING).forEach(function(id){
+    var panel=document.getElementById('p-'+id);
+    if(!panel||panel.querySelector('.mean-box')) return;
+    var m=TAB_MEANING[id];
+    var box=document.createElement('div');
+    box.className='mean-box';
+    box.innerHTML='<div class="mean-en">'+esc(m.en)+'</div>'
+      +'<div class="mean-fr">En français : '+esc(m.fr)+'</div>'
+      +'<div class="mean-row"><b>C\'EST QUOI ?</b>'+esc(m.what)+'</div>'
+      +'<div class="mean-row"><b>ÇA SERT À QUOI ?</b>'+esc(m.use)+'</div>'
+      +'<div class="mean-terms">'+m.terms.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';}).join('')+'</div>';
+    var title=panel.querySelector('.p-title');
     if(title&&title.parentNode===panel) title.insertAdjacentElement('afterend',box);
     else panel.insertBefore(box,panel.firstChild);
   });
@@ -13281,6 +13316,7 @@ renderSetups();
 nav('wei');
 addPanelTips();
 addTabGuides();
+addTabMeanings();
 
 /* ── LIVE PRICES via Alpha Vantage ── */
 var _livePriceCache={};
