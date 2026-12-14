@@ -932,10 +932,6 @@ body{padding-top:22px;}
     <div class="pm-item-icon">🎨</div>
     <div><div class="pm-item-label">Apparence</div><div class="pm-item-desc">Thème sombre / clair</div></div>
   </div>
-  <div class="pm-item" onclick="nav('api');closeProfileMenu()">
-    <div class="pm-item-icon">🔌</div>
-    <div><div class="pm-item-label">Connexions API</div><div class="pm-item-desc">Broker, flux de données</div></div>
-  </div>
   <div class="pm-version" id="pm-version">Mansa Terminal · v4.0 · PTL</div>
   <div class="pm-logout" onclick="doLogout()">
     <span style="font-size:14px">⏏</span>
@@ -1011,7 +1007,6 @@ body{padding-top:22px;}
     <div class="ntab" onclick="nav('news')" id="nt-news">📰 NEWS</div>
     <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
     <div class="nav-sep"></div>
-    <div class="ntab" onclick="nav('api')" id="nt-api">🔌 API</div>
     <div class="ntab" onclick="nav('community')" id="nt-community" style="background:linear-gradient(135deg,rgba(200,160,60,.18),rgba(200,160,60,.08));border-color:rgba(200,160,60,.4)">🌍 COMMUNITY</div>
   </div>
   <div id="nav-arrow-r" onclick="document.getElementById('navtabs').scrollBy({left:160,behavior:'smooth'})">▶</div>
@@ -1574,41 +1569,6 @@ body{padding-top:22px;}
 </div>
 
 <!-- API LIVE PANEL -->
-<div class="panel" id="p-api">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🔌</span><div><div class="p-title-text">API LIVE — DONNÉES EN TEMPS RÉEL</div><div class="p-title-sub">CoinGecko · Twelve Data · NewsAPI · CFTC · ForexFactory · Sources directes</div></div></div>
-    <span class="badge badge-live">LIVE</span>
-  </div>
-  <!-- API Status Grid -->
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px" id="api-status-grid"></div>
-  <!-- API Config -->
-  <div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;margin-bottom:16px">
-    <div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:12px;letter-spacing:.07em">⚙️ CONFIGURATION DES CLÉS API</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="api-keys-form"></div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="hdr-btn" onclick="saveApiKeys()">💾 Sauvegarder les clés</button>
-      <button class="hdr-btn" onclick="testAllApis()">🧪 Tester toutes les API</button>
-      <button class="hdr-btn" onclick="fetchLiveNow()">⚡ Rafraîchir maintenant</button>
-      <button class="hdr-btn" onclick="toggleAutoRefresh()">⏱ Auto-refresh (30s)</button>
-    </div>
-  </div>
-  <!-- Live Data Preview -->
-  <div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;margin-bottom:16px">
-    <div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:10px;letter-spacing:.07em">📊 DONNÉES LIVE REÇUES</div>
-    <div id="api-live-output" style="font-size:9px;color:var(--dim);line-height:1.9;max-height:260px;overflow-y:auto"></div>
-  </div>
-  <!-- Info block -->
-  <div style="background:rgba(68,136,255,.05);border:1px solid rgba(68,136,255,.2);border-radius:8px;padding:14px 16px;font-size:9px;color:var(--dim);line-height:1.8">
-    <div style="color:var(--blue);font-weight:700;margin-bottom:8px;font-size:10px">ℹ️ POURQUOI PAS "PRIME MARKET TERMINAL" ?</div>
-    Prime Market Terminal est un terminal <strong style="color:var(--text)">fermé et propriétaire</strong> (sans API publique, ~€150/mois). Il utilise lui-même des sources comme TwelveData, CoinGecko, Bloomberg et Reuters en backend. Mansa Terminal se connecte <strong style="color:var(--green)">directement aux mêmes sources</strong>, sans intermédiaire :<br><br>
-    • <strong style="color:var(--gold)">CoinGecko</strong> — Prix crypto temps réel · <span style="color:var(--green)">GRATUIT sans clé</span><br>
-    • <strong style="color:var(--gold)">Twelve Data</strong> — Forex, Actions, Indices · <span style="color:var(--green)">800 req/jour gratuit</span><br>
-    • <strong style="color:var(--gold)">Alpha Vantage</strong> — Forex, Actions, Macro · <span style="color:var(--green)">500 req/jour gratuit</span><br>
-    • <strong style="color:var(--gold)">NewsAPI</strong> — Actualités financières · <span style="color:var(--green)">100 req/jour gratuit</span><br>
-    • <strong style="color:var(--gold)">CFTC.gov</strong> — Données COT officielles · <span style="color:var(--green)">GRATUIT public</span><br>
-    • <strong style="color:var(--gold)">ForexFactory</strong> — Calendrier économique · <span style="color:var(--green)">GRATUIT public</span>
-  </div>
-</div>
 
 <!-- PTL STRATÉGIES PANEL -->
 <div class="panel" id="p-ptl">
@@ -6148,7 +6108,6 @@ function nav(id){
       loadLWC(function(){ if(window.mt5LoadChart) mt5LoadChart(); });
     }
   },100);}
-  if(id==='api'){renderApiPanel();}
   if(id==='community'){renderCommunity();}
   if(id==='ptl'){renderPTL();}
   if(id==='indices'){renderIndicesPanel();}
@@ -7004,7 +6963,6 @@ var TAB_GUIDE={
  'macro':{t:'MACRO — calendrier économique',w:'La liste des publications économiques importantes (emploi, inflation, décisions de taux) avec leur impact attendu.',u:'Avant de trader, regarde si un événement à fort impact approche : le prix peut bouger fort et vite. Vert = résultat meilleur que prévu pour la devise, rouge = moins bon.',g:[['NFP','Rapport sur l\'emploi américain, publié le premier vendredi du mois. Très suivi.'],['CPI','Indice des prix à la consommation : mesure l\'inflation.'],['PMI','Indice d\'activité des entreprises : au-dessus de 50, l\'économie s\'étend.'],['FOMC','Réunion de la banque centrale américaine (Fed) qui décide des taux.'],['Prévision / Résultat','Le marché réagit à l\'écart entre ce qui était attendu et ce qui est publié.']]},
  'news':{t:'NEWS',w:'Les actualités des marchés en direct, avec un biais (haussier ou baissier) et les paires concernées.',u:'Filtre par instrument pour ne voir que ce qui t\'intéresse. Les étoiles indiquent l\'importance de la nouvelle.',g:[['Bullish / Bearish','Haussier / baissier : la nouvelle pousse le prix vers le haut ou vers le bas.'],['Importance ⭐','Plus il y a d\'étoiles, plus la nouvelle peut faire bouger le marché.']]},
  'sessions':{t:'SESSIONS DE TRADING',w:'Les horaires des grandes places boursières (Tokyo, Londres, New York) et les meilleurs moments pour trader chaque paire.',u:'Le marché bouge surtout quand plusieurs sessions sont ouvertes en même temps. Regarde quelle session est active et quelles paires sont les plus agitées.',g:[['Session','Période pendant laquelle une grande place financière est ouverte.'],['Chevauchement','Moment où deux sessions sont ouvertes (ex. Londres + New York) : souvent le plus actif.'],['Volatilité','Amplitude des mouvements de prix : forte = ça bouge beaucoup.'],['Corrélation','Deux actifs qui bougent ensemble (ou en sens inverse).']]},
- 'api':{t:'API — sources de données',w:'Montre d\'où viennent les données du terminal et si chaque source fonctionne.',u:'Utile surtout pour vérifier qu\'une donnée est bien en direct. Tu n\'as rien à configurer.',g:[['API','Un canal par lequel le terminal récupère automatiquement des données chez un fournisseur.'],['Temps réel','Données mises à jour en continu, avec un éventuel petit délai.']]},
  'community':{t:'COMMUNITY',w:'Pour rejoindre la communauté Process Trading Life : formation, signaux et accompagnement.',u:'Choisis le lien qui te correspond pour échanger avec les autres membres.',g:[]}
 };
 
