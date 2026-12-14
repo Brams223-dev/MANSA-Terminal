@@ -720,6 +720,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--fm);font-size:13px
 /* Décaler le body pour le ticker */
 body{padding-top:22px;}
 #main-tabs{top:22px!important;}
+/* Empilement : ticker 22px > topbar 44px > nav 30px > contenu */
+#topbar{top:22px!important}
+#navwrap{top:66px!important}
+#main{top:96px!important}
+#ai-panel{top:90px!important}
+#watchlist-panel{top:96px!important}
+@media(max-width:480px){#topbar{top:22px!important}#navwrap{top:62px!important}#main{top:90px!important}#ai-panel{top:90px!important}#watchlist-panel{top:90px!important}}
 
 
 /* ── RECHERCHE UNIVERSELLE Ctrl+K ── */
@@ -1013,7 +1020,7 @@ body{padding-top:22px;}
     <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('api')" id="nt-api">🔌 API</div>
-    <div class="ntab" onclick="nav('community')" id="nt-community" style="background:linear-gradient(135deg,rgba(200,160,60,.18),rgba(200,160,60,.08));border-color:rgba(200,160,60,.4)">🌍 JOIN</div>
+    <div class="ntab" onclick="nav('community')" id="nt-community" style="background:linear-gradient(135deg,rgba(200,160,60,.18),rgba(200,160,60,.08));border-color:rgba(200,160,60,.4)">🌍 COMMUNITY</div>
   </div>
   <div id="nav-arrow-r" onclick="document.getElementById('navtabs').scrollBy({left:160,behavior:'smooth'})">▶</div>
 </div>
@@ -2929,7 +2936,7 @@ function renderFXScan(){
     var bias=fxBias(d);
     return {d:d,sc:sc,bias:bias};
   }).sort(function(a,b){return b.sc-a.sc;});
-  var top=scored.slice(0,6);
+  var top=scored.slice(0,9);
 
   var h='';
   // Score global du marché
@@ -2943,7 +2950,7 @@ function renderFXScan(){
     +'</div>';
 
   h+='<div style="font-size:8px;font-weight:800;letter-spacing:.1em;color:var(--dim);margin-bottom:8px">🎯 TOP SETUPS — CONFLUENCES AUJOURD\'HUI</div>';
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px">';
   top.forEach(function(item,i){
     var d=item.d; var sc=item.sc; var bias=item.bias;
     var bColor=bias==='LONG'?'var(--green)':bias==='SHORT'?'var(--red)':'var(--gold)';
