@@ -7041,6 +7041,71 @@ function addPanelTips(){
   });
 }
 
+/* ═══ GUIDE SIMPLE PAR ONGLET — à quoi ça sert + vocabulaire expliqué ═══ */
+var TAB_GUIDE={
+ 'wei':{t:'Vue globale',w:'Le tableau de bord d\'accueil : les prix en direct de tous les marchés (devises, indices, matières premières, crypto) au même endroit.',u:'Regarde d\'abord ce qui bouge le plus aujourd\'hui, puis va dans l\'onglet du marché qui t\'intéresse.',g:[]},
+ 'fx':{t:'FOREX',w:'Le scanner du marché des devises. Pour chaque paire (EUR/USD, USD/JPY…), il note de 0 à 100 à quel point les signaux sont d\'accord entre eux.',u:'Commence par TOP SETUPS : ce sont les paires les mieux notées aujourd\'hui. Plus le score est haut, plus il y a de signaux dans le même sens. Clique sur une paire pour le détail. Ce n\'est pas un ordre d\'achat : confirme toujours sur le graphique.',g:[['Paire','Deux devises comparées. EUR/USD = combien de dollars vaut un euro.'],['Long / Short','Long = tu paries sur la hausse. Short = tu paries sur la baisse.'],['Score de confluence','Note sur 100 : on additionne les points de plusieurs signaux (COT, DMX, saisonnalité, signal technique, force des devises). Plus ils concordent, plus le score est haut.'],['COT / DMX','Deux indicateurs de positionnement : voir les onglets COT et DMX.'],['Force des devises','Classe les devises de la plus forte à la plus faible. On cherche à acheter une forte contre une faible.']]},
+ 'indices':{t:'DEVISES (force des devises)',w:'Mesure la force de chaque grande devise (dollar, euro, yen, livre, etc.) pour savoir laquelle est forte et laquelle est faible en ce moment.',u:'Repère la devise la plus forte et la plus faible, puis regarde la paire qui les combine : acheter la forte contre la faible donne souvent les meilleurs mouvements.',g:[['DXY, EXY, GXY, JXY, AXY','Indices qui résument la force d\'une devise : DXY = dollar américain, EXY = euro, GXY = livre sterling, JXY = yen, AXY = dollar australien.'],['Indice synthétique','Un indice calculé à partir de plusieurs paires, pas un produit qu\'on peut acheter directement.']]},
+ 'charts':{t:'CHARTS',w:'Les graphiques de prix en direct (TradingView) pour analyser un marché.',u:'Choisis un actif et une unité de temps, ajoute des indicateurs, puis cherche tes niveaux d\'entrée. Tu peux afficher plusieurs graphiques en même temps.',g:[['Bougies','Chaque bougie montre l\'ouverture, la clôture, le plus haut et le plus bas d\'une période.'],['Unité de temps (M15, H4, D1)','Durée d\'une bougie : M15 = 15 minutes, H4 = 4 heures, D1 = 1 jour.'],['EMA','Moyenne mobile : une ligne qui lisse le prix et montre la tendance.'],['Ichimoku','Indicateur japonais qui montre en un coup d\'œil la tendance, les supports et les résistances.']]},
+ 'ptl':{t:'STRATS (stratégies PTL)',w:'Le mode d\'emploi des stratégies Process Trading Life : les règles, les critères et les checklists à respecter avant de prendre un trade.',u:'Lis la stratégie une fois en détail, puis garde la checklist sous les yeux avant chaque entrée. Pour voir les opportunités en direct, va dans SETUPS PTL.',g:[['Structure Protocol','Stratégie basée sur la structure du marché (zones clés, cassures).'],['Multi-TF Ichimoku','Stratégie qui regarde plusieurs unités de temps avec l\'indicateur Ichimoku.'],['Swing Action','Stratégie de trades de quelques jours à quelques semaines, sur des actions.'],['RR (risque/rendement)','Ce que tu peux gagner par rapport à ce que tu risques. RR 2 = tu vises 2 € de gain pour 1 € risqué.']]},
+ 'setups':{t:'SETUPS PTL',w:'Le scanner en direct des stratégies PTL : il te montre les opportunités du moment, avec combien de critères sont validés.',u:'Regarde les setups marqués FORT (tous les critères validés), puis ouvre le graphique pour confirmer avant d\'entrer. Les données se mettent à jour toutes les 15 minutes.',g:[['Setup','Une situation de marché qui correspond aux critères d\'une stratégie.'],['Critères validés (ex. 4/4)','Nombre de conditions de la stratégie qui sont remplies. 4/4 = toutes.'],['Confirmer sur le graphique','Vérifier visuellement le prix avant d\'entrer : l\'outil signale, c\'est toi qui décides.']]},
+ 'ia':{t:'MANSA IA',w:'Un assistant IA qui analyse un marché pour toi : contexte macro, setups techniques, lecture des news.',u:'Pose une question ou choisis un actif, et lis l\'analyse comme un avis complémentaire, jamais comme un ordre à exécuter.',g:[['Macro','Tout ce qui concerne l\'économie globale : taux, inflation, emploi, banques centrales.']]},
+ 'actions':{t:'ACTIONS US & EU',w:'Les actions américaines et européennes, classées par catégories : croissance (tech, IA) et dividendes.',u:'Parcours les cartes : chacune donne le prix, la variation, une note sur 100 et le secteur. Le bouton IA ouvre une analyse, le bouton graphique ouvre le cours.',g:[['Action','Une part d\'une entreprise cotée en bourse.'],['Growth (croissance)','Entreprises qui grandissent vite et réinvestissent leurs profits, souvent la tech.'],['Dividende','Part des bénéfices qu\'une entreprise verse à ses actionnaires.'],['Score /100','Note résumée de l\'action selon l\'outil. À utiliser comme repère, pas comme certitude.'],['Grade A, B, C, D','A = la meilleure note, D = la plus faible.']]},
+ 'rendement':{t:'RENDEMENT',w:'Pour les investisseurs qui cherchent des actions qui versent des dividendes régulièrement, avec une note de solidité.',u:'Regarde le rendement et le score de sûreté : un rendement très élevé avec un score faible peut être un piège. Le calendrier montre les prochains versements.',g:[['Rendement du dividende','Dividende annuel divisé par le prix de l\'action. 4 % = 4 € par an pour 100 € investis.'],['Score de sûreté','Note sur la capacité de l\'entreprise à continuer à payer son dividende.'],['Historique des dividendes','Depuis combien d\'années l\'entreprise paie, et si le montant augmente.'],['Résultats','Les publications de bénéfices de l\'entreprise, qui font souvent bouger le cours.']]},
+ 'crypto':{t:'CRYPTO',w:'Les 10 principales cryptomonnaies avec leur prix en direct, leur variation et leur taille de marché.',u:'Regarde la variation sur 24 h et 7 jours et l\'indice de peur et d\'avidité pour sentir l\'ambiance du marché.',g:[['Market cap (capitalisation)','Valeur totale d\'une crypto : prix × nombre de coins en circulation.'],['Volume 24 h','Montant échangé sur les dernières 24 heures : plus il est élevé, plus le marché est actif.'],['Fear & Greed (peur et avidité)','Note de 0 à 100 : 0 = panique, 100 = euphorie. Les extrêmes signalent souvent un retournement.']]},
+ 'cot':{t:'COT — positions des gros acteurs',w:'Un rapport officiel américain (CFTC) qui montre comment les grands fonds (hedge funds) sont positionnés sur les devises, l\'or, le pétrole, etc.',u:'Regarde si les gros acteurs sont surtout acheteurs (Long) ou vendeurs (Short) sur un actif. Quand ils sont très d\'un côté, la tendance est souvent solide, mais un extrême peut annoncer un retournement. Mis à jour chaque vendredi.',g:[['COT (Commitments of Traders)','Rapport publié chaque semaine par la CFTC, le régulateur américain des marchés à terme.'],['CFTC','Autorité américaine qui régule les marchés à terme.'],['Hedge fund','Fonds d\'investissement professionnel qui gère de gros capitaux.'],['Long > 60 %','Plus de 60 % des positions des gros acteurs sont à l\'achat : biais haussier.'],['Extrême (≥ 75–80 %)','Positionnement très unilatéral : prudence, un retournement devient possible.']]},
+ 'dmx':{t:'DMX — Dumb Money Index',w:'Mesure ce que fait la foule des petits traders (« dumb money », l\'argent des particuliers). Statistiquement, ils ont souvent tort aux extrêmes.',u:'Si beaucoup de particuliers sont déjà acheteurs (plus de 75 %), c\'est souvent un signal de prudence, voire de vente : on parie contre la foule. C\'est un indicateur contrarien.',g:[['Retail','Les traders particuliers, par opposition aux institutions.'],['Contrarien','Prendre le contre-pied de la majorité quand elle est très unanime.'],['Dumb money / Smart money','Argent des particuliers / argent des institutions, supposées mieux informées.']]},
+ 'smart':{t:'SMART $ — flux institutionnels',w:'Rassemble ce que font les institutions (banques, fonds) sur un actif. Tu tapes un nom (EUR/USD, or, NVDA…) et tu vois qui achète et qui vend.',u:'Utilise la barre de recherche ou les raccourcis par catégorie. Si les institutions et la foule sont opposées, c\'est une information utile pour ton biais.',g:[['Smart money','L\'argent des institutions : banques, grands fonds, supposé mieux informé que la moyenne.'],['Flux institutionnels','Les achats et ventes des grands acteurs.'],['Dark pool','Marché privé où les institutions échangent de gros volumes sans que le prix bouge tout de suite.'],['Positions des banques','Les expositions déclarées par les grandes banques.']]},
+ 'saison':{t:'SAISONNALITÉ',w:'Montre, sur les 10 dernières années, quels mois ont été en moyenne haussiers ou baissiers pour chaque paire.',u:'Le mois en cours est mis en évidence. C\'est un petit plus qui renforce un setup, mais pas un signal suffisant tout seul.',g:[['Saisonnalité','Tendance qui se répète à une période de l\'année (ex. certains mois sont historiquement plus faibles).'],['Moyenne sur 10 ans','Le comportement moyen d\'un mois sur la décennie passée. Le passé ne garantit pas le futur.']]},
+ 'mva':{t:'MVA — Macro Vision AI',w:'Une lecture IA de l\'économie mondiale : les banques centrales, les news, et des scénarios possibles sur le Forex.',u:'Lis les scénarios pour comprendre pourquoi une devise pourrait monter ou baisser, puis croise avec tes setups.',g:[['Banque centrale','Institution qui fixe les taux d\'intérêt d\'un pays (Fed aux États-Unis, BCE en zone euro). Ses décisions font bouger les devises.'],['Taux d\'intérêt','Plus ils montent, plus la devise est souvent attirante.'],['Scénario','Une hypothèse sur ce qui peut arriver, pas une prédiction.']]},
+ 'macro':{t:'MACRO — calendrier économique',w:'La liste des publications économiques importantes (emploi, inflation, décisions de taux) avec leur impact attendu.',u:'Avant de trader, regarde si un événement à fort impact approche : le prix peut bouger fort et vite. Vert = résultat meilleur que prévu pour la devise, rouge = moins bon.',g:[['NFP','Rapport sur l\'emploi américain, publié le premier vendredi du mois. Très suivi.'],['CPI','Indice des prix à la consommation : mesure l\'inflation.'],['PMI','Indice d\'activité des entreprises : au-dessus de 50, l\'économie s\'étend.'],['FOMC','Réunion de la banque centrale américaine (Fed) qui décide des taux.'],['Prévision / Résultat','Le marché réagit à l\'écart entre ce qui était attendu et ce qui est publié.']]},
+ 'news':{t:'NEWS',w:'Les actualités des marchés en direct, avec un biais (haussier ou baissier) et les paires concernées.',u:'Filtre par instrument pour ne voir que ce qui t\'intéresse. Les étoiles indiquent l\'importance de la nouvelle.',g:[['Bullish / Bearish','Haussier / baissier : la nouvelle pousse le prix vers le haut ou vers le bas.'],['Importance ⭐','Plus il y a d\'étoiles, plus la nouvelle peut faire bouger le marché.']]},
+ 'squawk':{t:'SQUAWK',w:'Un flux de commentaires de pros en direct, comme la radio interne d\'une salle de marché.',u:'Garde-le ouvert pendant les moments clés (publications, ouverture de Londres et de New York) pour réagir vite aux infos.',g:[['Squawk box','Haut-parleur des salles de marché qui annonce les infos importantes en temps réel.']]},
+ 'sessions':{t:'SESSIONS DE TRADING',w:'Les horaires des grandes places boursières (Tokyo, Londres, New York) et les meilleurs moments pour trader chaque paire.',u:'Le marché bouge surtout quand plusieurs sessions sont ouvertes en même temps. Regarde quelle session est active et quelles paires sont les plus agitées.',g:[['Session','Période pendant laquelle une grande place financière est ouverte.'],['Chevauchement','Moment où deux sessions sont ouvertes (ex. Londres + New York) : souvent le plus actif.'],['Volatilité','Amplitude des mouvements de prix : forte = ça bouge beaucoup.'],['Corrélation','Deux actifs qui bougent ensemble (ou en sens inverse).']]},
+ 'api':{t:'API — sources de données',w:'Montre d\'où viennent les données du terminal et si chaque source fonctionne.',u:'Utile surtout pour vérifier qu\'une donnée est bien en direct. Tu n\'as rien à configurer.',g:[['API','Un canal par lequel le terminal récupère automatiquement des données chez un fournisseur.'],['Temps réel','Données mises à jour en continu, avec un éventuel petit délai.']]},
+ 'community':{t:'COMMUNITY',w:'Pour rejoindre la communauté Process Trading Life : formation, signaux et accompagnement.',u:'Choisis le lien qui te correspond pour échanger avec les autres membres.',g:[]}
+};
+
+function addTabGuides(){
+  var CSS='.tg-box{margin:0 0 14px;border:1px solid rgba(200,160,60,.25);border-radius:10px;background:linear-gradient(135deg,rgba(200,160,60,.07),rgba(255,255,255,.015));overflow:hidden}'
+   +'.tg-head{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;user-select:none}'
+   +'.tg-head b{font-size:10px;color:var(--gold2);letter-spacing:.06em}'
+   +'.tg-head span.tg-sub{font-size:9px;color:var(--dim);flex:1}'
+   +'.tg-chev{font-size:10px;color:var(--gold);transition:transform .2s}'
+   +'.tg-box.open .tg-chev{transform:rotate(180deg)}'
+   +'.tg-body{display:none;padding:0 14px 12px;font-size:10.5px;line-height:1.65;color:var(--text)}'
+   +'.tg-box.open .tg-body{display:block}'
+   +'.tg-body p{margin:0 0 8px}.tg-body p b{color:var(--gold2)}'
+   +'.tg-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}'
+   +'.tg-gl div{background:rgba(255,255,255,.03);border-radius:6px;padding:6px 9px;font-size:9.5px;color:var(--dim)}'
+   +'.tg-gl div b{color:var(--gold2);display:block;font-size:9.5px;margin-bottom:1px}';
+  if(!document.getElementById('tg-css')){var st=document.createElement('style');st.id='tg-css';st.textContent=CSS;document.head.appendChild(st);}
+  function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function stored(id){try{return localStorage.getItem('tg-'+id);}catch(e){return null;}}
+  function store(id,v){try{localStorage.setItem('tg-'+id,v);}catch(e){}}
+  Object.keys(TAB_GUIDE).forEach(function(id){
+    var panel=document.getElementById('p-'+id);
+    if(!panel||panel.querySelector('.tg-box')) return;
+    var g=TAB_GUIDE[id];
+    var box=document.createElement('div');
+    box.className='tg-box'+(stored(id)==='closed'?'':' open');
+    var h='<div class="tg-head"><span>💡</span><b>À QUOI SERT CET ONGLET ?</b><span class="tg-sub">'+esc(g.t)+'</span><span class="tg-chev">▼</span></div>'
+      +'<div class="tg-body"><p><b>Ce que c\'est : </b>'+esc(g.w)+'</p><p><b>Comment l\'utiliser : </b>'+esc(g.u)+'</p>';
+    if(g.g&&g.g.length){
+      h+='<div class="tg-gl">'+g.g.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';}).join('')+'</div>';
+    }
+    h+='</div>';
+    box.innerHTML=h;
+    box.querySelector('.tg-head').addEventListener('click',function(){
+      var open=box.classList.toggle('open');
+      store(id,open?'open':'closed');
+    });
+    var title=panel.querySelector('.p-title');
+    if(title&&title.parentNode===panel) title.insertAdjacentElement('afterend',box);
+    else panel.insertBefore(box,panel.firstChild);
+  });
+}
+
 function showTip(id){
   var tip=PANEL_TIPS[id];
   if(!tip) return;
@@ -13212,6 +13277,7 @@ async function gateSubmit(){
 renderSetups();
 nav('wei');
 addPanelTips();
+addTabGuides();
 
 /* ── LIVE PRICES via Alpha Vantage ── */
 var _livePriceCache={};
