@@ -1000,7 +1000,6 @@ body{padding-top:22px;}
     <div class="ntab" onclick="nav('rendement')" id="nt-rendement" style="color:var(--green)">💰 REND.</div>
     <div class="ntab" onclick="nav('crypto')" id="nt-crypto">🪙 CRYPTO</div>
     <div class="ntab" onclick="nav('screener')" id="nt-screener">🔍 SCREENER</div>
-    <div class="ntab" onclick="nav('heatmap')" id="nt-heatmap">🌡️ HEAT</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('cot')" id="nt-cot">📊 COT</div>
     <div class="ntab" onclick="nav('dmx')" id="nt-dmx">👥 DMX</div>
@@ -1293,33 +1292,6 @@ body{padding-top:22px;}
   </div>
 </div>
 
-<div class="panel" id="p-heatmap">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🌡️</span><div><div class="p-title-text">MARKET HEATMAP</div><div class="p-title-sub">Performance J · Semaine · Mois — Forex · Indices · Crypto · Actions</div></div></div>
-    <div class="p-title-right" style="display:flex;align-items:center;gap:8px">
-      <div class="pills" id="hm-period-pills">
-        <button class="pill on" onclick="hmSetPeriod('day',this)">Jour</button>
-        <button class="pill" onclick="hmSetPeriod('week',this)">Semaine</button>
-        <button class="pill" onclick="hmSetPeriod('month',this)">Mois</button>
-      </div>
-      <span id="hm-live-dot" style="font-size:8px;color:var(--green);display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite"></span>LIVE</span>
-    </div>
-  </div>
-  <!-- TradingView Heatmap widget (chargé dynamiquement) -->
-  <div id="heatmap-tv" style="margin-bottom:16px;border-radius:8px;overflow:hidden;border:1px solid var(--border2)"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-    <a href="https://fr.tradingview.com/markets/currencies/rates-major/" target="_blank" style="font-size:9px;padding:5px 12px;background:var(--s1);border:1px solid var(--border2);border-radius:16px;color:var(--gold2);text-decoration:none;font-weight:700">💱 Forex complet TradingView ↗</a>
-    <a href="https://fr.tradingview.com/markets/cryptocurrencies/prices-all/" target="_blank" style="font-size:9px;padding:5px 12px;background:var(--s1);border:1px solid var(--border2);border-radius:16px;color:var(--gold2);text-decoration:none;font-weight:700">🪙 Crypto complet TradingView ↗</a>
-    <a href="https://fr.tradingview.com/markets/indices/" target="_blank" style="font-size:9px;padding:5px 12px;background:var(--s1);border:1px solid var(--border2);border-radius:16px;color:var(--gold2);text-decoration:none;font-weight:700">📊 Indices complet TradingView ↗</a>
-    <a href="https://fr.tradingview.com/markets/stocks-usa/market-movers-large-cap/" target="_blank" style="font-size:9px;padding:5px 12px;background:var(--s1);border:1px solid var(--border2);border-radius:16px;color:var(--gold2);text-decoration:none;font-weight:700">📈 Actions US complet TradingView ↗</a>
-  </div>
-  <div id="hm-sect-forex" class="hm-sect">💱 FOREX MAJEURS</div>
-  <div id="hm-grid-forex" class="heatmap-grid"></div>
-  <div id="hm-sect-crypto" class="hm-sect">🪙 CRYPTO TOP 10</div>
-  <div id="hm-grid-crypto" class="heatmap-grid"></div>
-  <div id="hm-sect-indices" class="hm-sect">📊 INDICES MONDIAUX</div>
-  <div id="hm-grid-indices" class="heatmap-grid"></div>
-</div>
 
 <div class="panel" id="p-sessions">
   <div class="p-title">
@@ -6264,13 +6236,6 @@ function nav(id){
   if(id==='alertes'){renderAlertes();}
   if(id==='actions'){renderActions(ACT_FILTER);}
   if(id==='rendement'){renderRendement(REND_TAB);}
-  if(id==='heatmap'){
-    setTimeout(function(){
-      injectTV('heatmap-tv','https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js',
-        {"exchanges":[],"dataSource":"SPX500","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"fr","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"isMonoSize":false,"width":"100%","height":400});
-    },50);
-    renderHeatmap();
-  }
   if(id==='sessions'){renderV20Sessions();startV20SessionClock();}
   if(id==='ia'){renderIAPanel();}
   if(id==='macro'){renderMacro();}
@@ -10477,77 +10442,6 @@ wlLoad();
 
 
 /* ═══════════════════════════════════════════════════════════════
-   V20 — HEATMAP
-═══════════════════════════════════════════════════════════════ */
-var HM_PERIOD = 'day';
-var HM_DATA = {
-  forex: [
-    {sym:'EUR/USD',name:'Euro/Dollar',day:+0.32,week:-0.85,month:+1.24},
-    {sym:'GBP/USD',name:'Cable',day:-0.18,week:+1.02,month:-0.55},
-    {sym:'USD/JPY',name:'Dollar/Yen',day:+0.67,week:+1.34,month:+2.10},
-    {sym:'USD/CHF',name:'Dollar/Franc',day:+0.22,week:-0.44,month:+0.88},
-    {sym:'AUD/USD',name:'Aussie',day:-0.41,week:-1.15,month:-0.72},
-    {sym:'USD/CAD',name:'Loonie',day:+0.55,week:+0.78,month:+1.32},
-    {sym:'NZD/USD',name:'Kiwi',day:-0.28,week:-0.92,month:-1.45},
-    {sym:'EUR/GBP',name:'Euro/Sterling',day:+0.14,week:-0.31,month:+0.68},
-    {sym:'EUR/JPY',name:'Euro/Yen',day:+0.98,week:+0.47,month:+3.24},
-    {sym:'GBP/JPY',name:'Sterling/Yen',day:+0.49,week:+2.14,month:+1.55},
-    {sym:'XAU/USD',name:'Gold',day:+0.44,week:+1.87,month:+3.12},
-    {sym:'XAG/USD',name:'Silver',day:-0.33,week:+2.44,month:+5.66}
-  ],
-  crypto: [
-    {sym:'BTC',name:'Bitcoin',day:+1.24,week:+3.45,month:+8.90},
-    {sym:'ETH',name:'Ethereum',day:+0.87,week:+2.11,month:+5.44},
-    {sym:'BNB',name:'Binance',day:-0.34,week:+1.02,month:-2.11},
-    {sym:'SOL',name:'Solana',day:+2.45,week:+6.77,month:+15.30},
-    {sym:'XRP',name:'Ripple',day:-0.88,week:-2.34,month:+1.22},
-    {sym:'ADA',name:'Cardano',day:+0.45,week:+1.55,month:-3.44},
-    {sym:'AVAX',name:'Avalanche',day:+1.78,week:+4.22,month:+9.88},
-    {sym:'DOGE',name:'Dogecoin',day:-1.23,week:-3.44,month:-5.55}
-  ],
-  indices: [
-    {sym:'SPX',name:'S&P 500',day:+0.54,week:+1.23,month:+2.88},
-    {sym:'NDX',name:'Nasdaq',day:+0.88,week:+2.11,month:+4.55},
-    {sym:'DAX',name:'DAX 40',day:+0.32,week:-0.45,month:+1.22},
-    {sym:'CAC40',name:'CAC 40',day:-0.21,week:-1.12,month:-0.88},
-    {sym:'FTSE',name:'FTSE 100',day:+0.14,week:+0.55,month:+1.33},
-    {sym:'N225',name:'Nikkei',day:+0.78,week:+1.44,month:+3.22},
-    {sym:'HSI',name:'Hang Seng',day:-1.23,week:-3.44,month:-5.55}
-  ]
-};
-
-function hmSetPeriod(p, btn){
-  HM_PERIOD = p;
-  document.querySelectorAll('#hm-period-pills .pill').forEach(function(el){el.classList.remove('on');});
-  if(btn) btn.classList.add('on');
-  renderHeatmap();
-}
-
-function renderHeatmap(){
-  ['forex','crypto','indices'].forEach(function(cat){
-    var grid = document.getElementById('hm-grid-'+cat);
-    if(!grid) return;
-    var h = '';
-    HM_DATA[cat].forEach(function(d){
-      var chg = HM_PERIOD==='week' ? d.week : HM_PERIOD==='month' ? d.month : d.day;
-      var cls = chg > 0.3 ? 'bull' : chg < -0.3 ? 'bear' : 'neu2';
-      var sgn = chg >= 0 ? '+' : '';
-      var intensity = Math.min(Math.abs(chg)/3, 1);
-      var style = '';
-      if(chg > 0) style = 'background:rgba(0,200,120,'+((0.08+intensity*0.22)).toFixed(2)+');border-color:rgba(0,200,120,'+((0.2+intensity*0.25)).toFixed(2)+')'
-      else if(chg < 0) style = 'background:rgba(224,85,85,'+((0.08+intensity*0.22)).toFixed(2)+');border-color:rgba(224,85,85,'+((0.2+intensity*0.25)).toFixed(2)+')'
-      else style = 'background:rgba(120,120,120,.1);border-color:rgba(120,120,120,.2)';
-      h += '<div class="hm-cell '+cls+'" style="'+style+'" onclick="openChartModal(\''+d.sym+'\',\''+d.name+'\')">';
-      h += '<div class="hm-sym">'+d.sym+'</div>';
-      h += '<div class="hm-chg '+(chg>=0?'up':'dn')+'">'+sgn+chg.toFixed(2)+'%</div>';
-      h += '<div class="hm-name">'+d.name+'</div>';
-      h += '</div>';
-    });
-    grid.innerHTML = h;
-  });
-}
-
-/* ═══════════════════════════════════════════════════════════════
    V20 — SESSION CLOCK
 ═══════════════════════════════════════════════════════════════ */
 var SESSION_TIMER = null;
@@ -13634,7 +13528,6 @@ function fetchLivePrices(){
         if(indicator){indicator.textContent='● LIVE';indicator.style.color='var(--green)';}
         /* Refresh l'onglet actif si c'est marchés ou heatmap */
         if(CURRENT_TAB==='wei')renderWei&&renderWei();
-        if(CURRENT_TAB==='heatmap')renderHeatmap();
       }
     }).catch(function(){done++;});
   });
