@@ -989,31 +989,30 @@ body{padding-top:22px;}
 <div id="navwrap">
   <div id="nav-arrow-l" onclick="document.getElementById('navtabs').scrollBy({left:-160,behavior:'smooth'})">◀</div>
   <div id="navtabs">
-    <div class="ntab" onclick="nav('screener')" id="nt-screener">🔍 SCREENER</div>
-    <div class="ntab" onclick="nav('charts')" id="nt-charts">📉 CHARTS</div>
     <div class="ntab" onclick="nav('setups')" id="nt-setups" style="color:var(--gold)">🎯 SETUPS PTL</div>
     <div class="ntab" onclick="nav('ptl')" id="nt-ptl">⚡ STRATS</div>
-    <div class="nav-sep"></div>
-    <div class="ntab" onclick="nav('cot')" id="nt-cot">📊 COT</div>
-    <div class="ntab" onclick="nav('dmx')" id="nt-dmx">👥 DMX</div>
-    <div class="ntab" onclick="nav('smart')" id="nt-smart">🏦 SMART $</div>
-    <div class="ntab" onclick="nav('saison')" id="nt-saison">📅 SAISON</div>
+    <div class="ntab" onclick="nav('ia')" id="nt-ia" style="background:linear-gradient(135deg,rgba(68,136,255,.18),rgba(68,136,255,.08));border:1px solid rgba(68,136,255,.35);color:#8af">🤖 IA</div>
+    <div class="ntab" onclick="nav('charts')" id="nt-charts">📉 CHARTS</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('fx')" id="nt-fx">💱 FOREX</div>
     <div class="ntab" onclick="nav('indices')" id="nt-indices">💪 DEVISES</div>
     <div class="ntab" onclick="nav('actions')" id="nt-actions">📈 ACTIONS</div>
     <div class="ntab" onclick="nav('rendement')" id="nt-rendement" style="color:var(--green)">💰 REND.</div>
     <div class="ntab" onclick="nav('crypto')" id="nt-crypto">🪙 CRYPTO</div>
+    <div class="ntab" onclick="nav('screener')" id="nt-screener">🔍 SCREENER</div>
+    <div class="ntab" onclick="nav('heatmap')" id="nt-heatmap">🌡️ HEAT</div>
+    <div class="nav-sep"></div>
+    <div class="ntab" onclick="nav('cot')" id="nt-cot">📊 COT</div>
+    <div class="ntab" onclick="nav('dmx')" id="nt-dmx">👥 DMX</div>
+    <div class="ntab" onclick="nav('smart')" id="nt-smart">🏦 SMART $</div>
+    <div class="ntab" onclick="nav('saison')" id="nt-saison">📅 SAISON</div>
+    <div class="ntab" onclick="nav('mva')" id="nt-mva" style="background:linear-gradient(135deg,rgba(0,200,120,.14),rgba(68,136,255,.08));border:1px solid rgba(0,200,120,.35);color:#00c878;font-weight:900">🧠 MVA</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('macro')" id="nt-macro">📆 MACRO</div>
-    <div class="ntab" onclick="nav('mva')" id="nt-mva" style="background:linear-gradient(135deg,rgba(0,200,120,.14),rgba(68,136,255,.08));border:1px solid rgba(0,200,120,.35);color:#00c878;font-weight:900">🧠 MVA</div>
-    <div class="ntab" onclick="nav('heatmap')" id="nt-heatmap">🌡️ HEAT</div>
-    <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
-    <div class="ntab" onclick="nav('ia')" id="nt-ia" style="background:linear-gradient(135deg,rgba(68,136,255,.18),rgba(68,136,255,.08));border:1px solid rgba(68,136,255,.35);color:#8af">🤖 IA</div>
     <div class="ntab" onclick="nav('news')" id="nt-news">📰 NEWS</div>
     <div class="ntab" onclick="nav('squawk')" id="nt-squawk">🔊 SQUAWK</div>
+    <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
     <div class="nav-sep"></div>
-    <div class="ntab" onclick="nav('calc')" id="nt-calc">🧮 CALC</div>
     <div class="ntab" onclick="nav('api')" id="nt-api">🔌 API</div>
     <div class="ntab" onclick="nav('community')" id="nt-community" style="background:linear-gradient(135deg,rgba(200,160,60,.18),rgba(200,160,60,.08));border-color:rgba(200,160,60,.4)">🌍 JOIN</div>
   </div>
@@ -1711,14 +1710,6 @@ body{padding-top:22px;}
   <div id="smart-content"></div>
 </div>
 
-<!-- CALCULATEUR PANEL -->
-<div class="panel" id="p-calc">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🧮</span><div><div class="p-title-text">CALCULATEUR DE POSITION PTL</div><div class="p-title-sub">Lot size · SL · TP · R/R · Pyramiding</div></div></div>
-    <span class="badge badge-gold">PTL</span>
-  </div>
-  <div id="calc-content"></div>
-</div>
 
 <!-- JOURNAL PANEL -->
 <div class="panel" id="p-journal">
@@ -6299,7 +6290,6 @@ function nav(id){
   if(id==='ptl'){renderPTL();}
   if(id==='indices'){renderIndicesPanel();}
   if(id==='smart'){renderSmartMoney();}
-  if(id==='calc'){renderCalc();}
   if(id==='journal'){renderJournal();}
   if(id==='rules'){renderRules();}
   if(id==='alertes'){renderAlertes();}
@@ -12560,290 +12550,6 @@ var TO_USD = {USD:1,EUR:1.09,GBP:1.30,JPY:0.0067,CHF:1.11,CAD:0.74,AUD:0.65,NZD:
 var _calcSLMode = 'pips'; // 'pips' | 'price'
 var _calcRiskMode = 'pct'; // 'pct' | 'amount'
 
-function renderCalc(){
-  var el = document.getElementById('calc-content');
-  if(!el) return;
-
-  // ── Construire les options instruments (watchlist PTL + catalogue complet) ──
-  // Watchlist TradingView PTL (135795769) — format normalisé
-  var PTL_WATCHLIST = [
-    'EUR/USD','GBP/USD','USD/JPY','USD/CHF','USD/CAD','AUD/USD','NZD/USD',
-    'EUR/GBP','EUR/CHF','EUR/CAD','EUR/JPY','EUR/AUD','EUR/NZD',
-    'GBP/CHF','GBP/CAD','GBP/AUD','GBP/NZD','GBP/JPY',
-    'AUD/CHF','AUD/CAD','AUD/NZD','AUD/JPY',
-    'CAD/CHF','CAD/JPY','NZD/CHF','NZD/CAD','NZD/JPY','CHF/JPY',
-    'XAU/USD','XAG/USD','US30','SPX500','NAS100'
-  ];
-  var instOpts = '<optgroup label="── ⭐ Ma Watchlist PTL ──">';
-  PTL_WATCHLIST.forEach(function(k){
-    var exists = CALC_INSTRUMENTS[k];
-    if(exists) instOpts += '<option value="'+k+'"'+(k==='EUR/USD'?' selected':'')+'>'+k+'</option>';
-  });
-  instOpts += '</optgroup>';
-  var groups = {forex:'Forex',metal:'Métaux',index:'Indices',crypto:'Crypto',africa:'Africaines'};
-  Object.keys(groups).forEach(function(cat){
-    instOpts += '<optgroup label="── '+groups[cat]+' ──">';
-    Object.keys(CALC_INSTRUMENTS).forEach(function(k){
-      if(CALC_INSTRUMENTS[k].cat===cat)
-        instOpts += '<option value="'+k+'">'+k+'</option>';
-    });
-    instOpts += '</optgroup>';
-  });
-  var depOpts = DEPOSIT_CURRENCIES.map(function(c){
-    return '<option value="'+c+'"'+(c==='USD'?' selected':'')+'>'+c+'</option>';
-  }).join('');
-
-  // ── Styles inline communs (thème orange/violet terminal) ──
-  var inp = 'width:100%;background:#0e0614;border:1px solid rgba(160,60,255,.25);color:#f0e0c0;padding:11px 14px;border-radius:8px;font-size:14px;font-family:monospace;box-sizing:border-box;outline:none';
-  var lbl = 'display:block;font-size:11px;font-weight:700;color:#b080ff;margin-bottom:6px;letter-spacing:.05em';
-  var field = 'margin-bottom:16px';
-
-  var h = '';
-
-  // ── CARD PRINCIPALE ──
-  h += '<div style="display:grid;grid-template-columns:680px 1fr;gap:16px;align-items:start">';
-  // ── PANNEAU DROIT ANIMÉ (MM mantras) ──
-  var mantras = [
-    '"Le money management n\'est pas une option — c\'est un ordre."',
-    '"Un trade sans stop loss n\'est pas du trading, c\'est du gambling."',
-    '"Préserve ton capital. Les opportunités reviennent. L\'argent perdu, non."',
-    '"1% de risque par trade, c\'est la règle numéro 1 chez PTL."',
-    '"Les pros ne cherchent pas à gagner. Ils cherchent à ne pas perdre."',
-    '"Le marché est là demain. Ton compte doit l\'être aussi."',
-    '"Discipline > Talent. Chaque jour, sans exception."',
-    '"Un bon setup avec un mauvais sizing = un mauvais trade."',
-    '"Coupe tes pertes vite. Laisse courir tes gains. Toujours."',
-    '"Le RR n\'est pas une suggestion PTL — c\'est une condition."',
-    '"Protège d\'abord, gagne ensuite. Dans cet ordre."',
-    '"La taille de position, c\'est ton niveau de sérieux."'
-  ];
-  var mantrasJS = JSON.stringify(mantras);
-
-  h += '<div id="mm-panel" style="position:sticky;top:10px;background:#06080f;border:1px solid rgba(160,80,255,.3);border-radius:16px;overflow:hidden;min-height:640px;display:flex;flex-direction:column;animation:mmBorderPulse 3s ease-in-out infinite">';
-
-  // ── IMAGE BULL/BEAR EN ARRIÈRE-PLAN ANIMÉE ──
-  h += '<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">';
-  // Image qui respire et dérive légèrement (bear côté gauche attaque)
-  h += '<div style="position:absolute;inset:-8%;background:url(bull-bear-bg.png) center/cover no-repeat;opacity:.28;animation:bbPanLeft 12s ease-in-out infinite alternate,mmBgBreath 5s ease-in-out infinite"></div>';
-  h += '</div>';
-  // Overlay dégradé pour lisibilité (violet→bleu→noir)
-  h += '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,0,50,.8) 0%,rgba(0,8,25,.55) 40%,rgba(6,8,15,.94) 100%);pointer-events:none"></div>';
-  // Scan line néon violet
-  h += '<div style="position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(160,80,255,.9),rgba(91,200,232,.7),transparent);animation:mmScan 2s linear infinite;pointer-events:none;z-index:3"></div>';
-
-  // ── HEADER ──
-  h += '<div style="position:relative;z-index:4;background:linear-gradient(90deg,rgba(80,0,140,.85),rgba(0,30,70,.9));padding:13px 18px;border-bottom:1px solid rgba(160,80,255,.35);display:flex;align-items:center;justify-content:space-between">';
-  h += '<div>';
-  h += '<div style="font-size:12px;font-weight:900;letter-spacing:.12em;background:linear-gradient(90deg,#c060ff,#5bc8e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">⚔ DISCIPLINE PTL</div>';
-  h += '<div style="font-size:8px;color:#6040a0;margin-top:2px;letter-spacing:.08em">Money Management · No Mercy</div>';
-  h += '</div>';
-  h += '<div id="mm-live-dot" style="width:8px;height:8px;background:#c060ff;border-radius:50%;box-shadow:0 0 10px 3px rgba(160,80,255,.7);animation:mmPulse 1s ease-in-out infinite"></div>';
-  h += '</div>';
-
-  // ── TICKER DÉFILANT ──
-  h += '<div style="position:relative;z-index:4;overflow:hidden;border-bottom:1px solid rgba(160,80,255,.2);background:rgba(20,0,40,.7)">';
-  var tickerText = '&nbsp;&nbsp;⚡ RISK MAX 1% &nbsp;◆&nbsp; 🛡 SL OBLIGATOIRE &nbsp;◆&nbsp; 🎯 RR MIN 2:1 &nbsp;◆&nbsp; 🔥 NO SL = NO TRADE &nbsp;◆&nbsp; 💎 2% MAX FORT SETUP &nbsp;◆&nbsp; ⚡ SIZING AVANT ENTRÉE &nbsp;◆&nbsp; 🏆 CAPITAL D\'ABORD &nbsp;◆&nbsp; ⚔ PLAN AVANT TRADE &nbsp;◆&nbsp;';
-  h += '<div id="mm-ticker" style="white-space:nowrap;font-size:9px;font-family:monospace;font-weight:700;padding:7px 0;animation:mmTicker 14s linear infinite,mmTickerColor 8s linear infinite;letter-spacing:.05em">';
-  h += tickerText + tickerText;
-  h += '</div></div>';
-
-  // ── ZONE CITATION (centre) ──
-  h += '<div style="position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 14px">';
-  // (logo retiré)
-  // Icône pulsante
-  h += '<div id="mm-quote-icon" style="font-size:36px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(160,80,255,.8))">⚔</div>';
-  // Trait décoratif
-  h += '<div style="width:80px;height:1px;background:linear-gradient(90deg,transparent,#ff9030,#c060ff,transparent);margin-bottom:14px"></div>';
-  // Citation
-  h += '<div id="mm-quote" style="font-size:13.5px;font-weight:800;color:#e8d8ff;text-align:center;line-height:1.75;min-height:95px;transition:opacity .25s,transform .25s;letter-spacing:.02em;text-shadow:0 0 20px rgba(160,80,255,.4)"></div>';
-  // Barre progress
-  h += '<div style="width:100%;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:20px;margin-bottom:6px">';
-  h += '<div id="mm-progress" style="height:100%;width:0%;background:linear-gradient(90deg,#8030e0,#c060ff,#5bc8e8);border-radius:2px"></div>';
-  h += '</div>';
-  h += '<div id="mm-counter" style="font-size:8px;color:#5030a0;letter-spacing:.06em">1 / 12</div>';
-  // Label PTL
-  h += '<div style="margin-top:14px;font-size:8px;letter-spacing:.18em;font-weight:900;background:linear-gradient(90deg,#8030e0,#5bc8e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">PROCESS TRADING LIFE</div>';
-  h += '</div>';
-
-  // ── RÈGLES DU BAS ──
-  h += '<div style="position:relative;z-index:4;padding:13px 16px;border-top:1px solid rgba(160,80,255,.2);background:rgba(10,0,25,.7)">';
-  h += '<div style="font-size:7.5px;color:#4020a0;margin-bottom:9px;letter-spacing:.12em;font-weight:900">RÈGLES FONDAMENTALES</div>';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';
-  [['1%','Risque max','rgba(160,80,255,.7)'],['2:1','RR minimum','rgba(91,200,232,.7)'],['SL','Obligatoire','rgba(0,220,120,.7)']].forEach(function(r,i){
-    h += '<div class="mm-rule-card" style="border-radius:8px;padding:9px 5px;text-align:center;border:1px solid '+r[2]+';background:rgba(0,0,0,.3)">';
-    h += '<div style="font-size:18px;font-weight:900;font-family:monospace;color:'+r[2]+';text-shadow:0 0 12px '+r[2]+'">'+r[0]+'</div>';
-    h += '<div style="font-size:7.5px;color:#4040a0;margin-top:3px">'+r[1]+'</div>';
-    h += '</div>';
-  });
-  h += '</div></div>';
-
-  h += '</div>'; // fin panneau droit
-
-  // ── CARTE CALCULATEUR (gauche) ──
-  h += '<div id="calc-card" style="position:relative;background:linear-gradient(145deg,#130a1e,#1a0e08);border:1px solid rgba(255,120,30,.3);border-radius:16px;overflow:hidden">';
-
-  // JS animation mantra injecté via setAttribute
-  h += '<script id="mm-anim-src" type="text/x-mantras">'+mantrasJS+'<\/script>';
-
-  // Image bull/bear en fond animé (sans logos)
-  h += '<div style="position:absolute;inset:0;z-index:0;pointer-events:none">';
-  h += '<div style="position:absolute;inset:0;background:url(bull-bear-bg.png) center/cover no-repeat;animation:bullBearBreath 5s ease-in-out infinite;opacity:.13"></div>';
-  h += '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,10,30,.6) 0%,rgba(26,14,8,.4) 40%,rgba(19,10,30,.85) 100%)"></div>';
-  h += '</div>';
-
-  // Corps : grille 2 colonnes
-  h += '<div style="position:relative;z-index:1;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px">';
-
-  // COL 1
-  h += '<div>';
-  // Instrument
-  h += '<div style="'+field+'"><label style="'+lbl+'">Instrument</label>';
-  h += '<select id="c-inst" onchange="calcPosition()" style="'+inp+';cursor:pointer">'+instOpts+'</select></div>';
-  // Stop loss (pips) — label cliquable pour basculer mode
-  h += '<div style="'+field+'">';
-  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
-  h += '<label style="'+lbl.replace('margin-bottom:6px','margin-bottom:0')+'" id="c-sl-label">⚙ Stop loss (pips)</label>';
-  h += '<button onclick="calcToggleSLMode()" style="font-size:9px;padding:2px 9px;background:rgba(160,60,255,.15);border:1px solid rgba(160,60,255,.4);border-radius:20px;color:#c080ff;cursor:pointer;font-family:monospace" id="c-sl-toggle-btn">Basculer sur le prix</button>';
-  h += '</div>';
-  h += '<input id="c-sl" type="number" step="0.1" value="20" min="0.1" oninput="calcPosition()" style="'+inp+';border-color:rgba(255,80,80,.45);color:#ff8080">';
-  h += '</div>';
-  // Info pip instrument
-  h += '<div style="background:rgba(60,0,120,.2);border:1px solid rgba(160,60,255,.2);border-radius:8px;padding:10px 14px;margin-bottom:16px">';
-  h += '<div style="display:flex;justify-content:space-between"><span id="c-inst-pip-label" style="font-size:10px;color:#9060c0">EUR/USD 1 pip</span><span id="c-inst-pip-val" style="font-size:10px;font-weight:700;color:#ffb060;font-family:monospace">0,0001</span></div>';
-  h += '</div>';
-  // Taille du contrat
-  h += '<div style="'+field+'"><label style="'+lbl+'">Taille du contrat (unités par lot)</label>';
-  h += '<input id="c-contract" type="number" value="100000" min="1" oninput="calcPosition()" style="'+inp+'">';
-  h += '<div style="font-size:9px;color:#5a6580;margin-top:5px">Forex std = 100 000 · Voir MT5 → Spécification</div>';
-  h += '</div>';
-  h += '</div>'; // fin col 1
-
-  // COL 2
-  h += '<div>';
-  // Devise de dépôt
-  h += '<div style="'+field+'"><label style="'+lbl+'">Devise de dépôt</label>';
-  h += '<select id="c-depcur" onchange="calcPosition()" style="'+inp+';cursor:pointer">'+depOpts+'</select></div>';
-  // Solde du compte
-  h += '<div style="'+field+'"><label style="'+lbl+'">Solde du compte</label>';
-  h += '<input id="c-capital" type="number" value="10000" min="100" oninput="calcPosition()" style="'+inp+'">';
-  h += '<div style="display:flex;gap:5px;margin-top:7px">';
-  h += [5000,10000,25000,50000,100000].map(function(v){
-    var lv=v>=1000?(v/1000)+'K':v;
-    return '<button onclick="document.getElementById(\'c-capital\').value='+v+';calcPosition()" style="flex:1;padding:4px 2px;background:rgba(255,100,0,.07);border:1px solid rgba(255,100,0,.2);border-radius:5px;font-size:8.5px;color:#ff9040;cursor:pointer;font-family:monospace">'+lv+'</button>';
-  }).join('');
-  h += '</div></div>';
-  // Risque avec toggle % / montant
-  h += '<div style="'+field+'">';
-  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
-  h += '<label style="'+lbl.replace('margin-bottom:6px','margin-bottom:0')+'">Risque</label>';
-  h += '<div style="display:flex;gap:0;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden">';
-  h += '<button id="c-risk-pct-btn" onclick="calcToggleRiskMode(\'pct\')" style="padding:3px 12px;background:rgba(160,60,255,.3);border:none;color:#c080ff;font-size:9px;cursor:pointer;font-family:monospace;font-weight:700">%</button>';
-  h += '<button id="c-risk-amt-btn" onclick="calcToggleRiskMode(\'amount\')" style="padding:3px 12px;background:transparent;border:none;color:#604080;font-size:9px;cursor:pointer;font-family:monospace">Montant</button>';
-  h += '</div></div>';
-  h += '<div style="display:flex;gap:5px;margin-bottom:7px">';
-  h += ['0.5','1','1.5','2','3'].map(function(r){
-    return '<button onclick="document.getElementById(\'c-risk\').value='+r+';calcPosition()" style="flex:1;padding:5px 2px;background:rgba(160,60,255,.07);border:1px solid rgba(160,60,255,.22);border-radius:5px;font-size:9px;color:#a060e0;cursor:pointer;font-family:monospace">'+r+'%</button>';
-  }).join('');
-  h += '</div>';
-  h += '<input id="c-risk" type="number" value="1" min="0.01" step="0.1" oninput="calcPosition()" style="'+inp+';border-color:rgba(255,140,0,.45);color:#ffaa30">';
-  h += '<div id="c-risk-equiv" style="font-size:9px;color:#ff9030;margin-top:5px;text-align:right"></div>';
-  h += '</div>';
-  h += '</div>'; // fin col 2
-
-  h += '</div>'; // fin grid
-
-  // ── BOUTON CALCULER ──
-  h += '<div style="position:relative;z-index:1;padding:0 22px 22px">';
-  h += '<button onclick="calcPosition()" style="width:100%;padding:14px;background:linear-gradient(90deg,#5500bb,#cc4400,#ff7700);border:none;border-radius:10px;font-size:14px;font-weight:900;color:#fff;cursor:pointer;letter-spacing:.08em;transition:all .15s;text-shadow:0 0 20px rgba(255,150,0,.5);box-shadow:0 0 20px rgba(160,60,255,.3)" onmouseover="this.style.boxShadow=\'0 0 35px rgba(255,100,0,.6),0 0 20px rgba(160,60,255,.4)\'" onmouseout="this.style.boxShadow=\'0 0 20px rgba(160,60,255,.3)\'">⚡ CALCULER</button>';
-  h += '</div>';
-
-  // ── RÉSULTATS 3 GRANDS OUTPUTS (style CashBackForex) ──
-  h += '<div id="c-result-area" style="position:relative;z-index:1;border-top:1px solid rgba(255,120,30,.15);padding:22px">';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(160,60,255,.12);border-radius:10px;overflow:hidden">';
-  // Lots
-  h += '<div style="background:#100818;padding:20px;text-align:center">';
-  h += '<div style="font-size:10px;color:#ff9030;margin-bottom:6px;font-weight:700;letter-spacing:.04em">Lots <span style="font-size:8px;color:#603020">(taille de deal)</span></div>';
-  h += '<div id="c-lot" style="font-size:32px;font-weight:900;color:#ffaa50;font-family:monospace;letter-spacing:-.02em;text-shadow:0 0 16px rgba(255,150,0,.5)">—</div>';
-  h += '</div>';
-  // Unités
-  h += '<div style="background:#100818;padding:20px;text-align:center">';
-  h += '<div style="font-size:10px;color:#c080ff;margin-bottom:6px;font-weight:700;letter-spacing:.04em">Unités <span style="font-size:8px;color:#503060">(taille de deal)</span></div>';
-  h += '<div id="c-units" style="font-size:32px;font-weight:900;color:#d090ff;font-family:monospace;letter-spacing:-.02em;text-shadow:0 0 16px rgba(160,80,255,.5)">—</div>';
-  h += '</div>';
-  // Fonds à risque
-  h += '<div style="background:#100818;padding:20px;text-align:center">';
-  h += '<div style="font-size:10px;color:#c080ff;margin-bottom:6px;font-weight:700;letter-spacing:.04em">Fonds à risque</div>';
-  h += '<div id="c-max-loss" style="font-size:32px;font-weight:900;color:#ff8050;font-family:monospace;letter-spacing:-.02em;text-shadow:0 0 16px rgba(255,100,0,.4)">—</div>';
-  h += '</div>';
-  h += '</div>';
-
-  // Infos secondaires (RR, profit, valeur pip)
-  h += '<div id="c-extras" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"></div>';
-  h += '</div>'; // fin result area
-
-  // ── TABLEAU MULTI-RISQUE ──
-  h += '<div style="border-top:1px solid rgba(160,60,255,.15);padding:18px 22px">';
-  h += '<div style="font-size:10px;font-weight:800;color:#8040c0;margin-bottom:10px;letter-spacing:.08em">TABLEAU DE RISQUE</div>';
-  h += '<div style="overflow-x:auto"><table id="c-risk-table" style="width:100%;border-collapse:collapse;font-size:9px"></table></div>';
-  h += '</div>';
-
-  h += '</div>'; // fin card calculateur
-  h += '</div>'; // fin grid 2 colonnes
-
-  el.innerHTML = h;
-  calcUpdateContractForInst();
-  setTimeout(calcPosition, 80);
-
-  // ── Animer les mantras ──
-  (function initMMPanel(){
-    var mantrasRaw = document.getElementById('mm-anim-src');
-    if(!mantrasRaw) return;
-    var quotes;
-    try{ quotes = JSON.parse(mantrasRaw.textContent); }catch(e){ return; }
-    var quoteEl    = document.getElementById('mm-quote');
-    var iconEl     = document.getElementById('mm-quote-icon');
-    var progressEl = document.getElementById('mm-progress');
-    var counterEl  = document.getElementById('mm-counter');
-    var icons      = ['⚔','🛡','⚡','🎯','🔒','💎','🏆','🔥','👁','📐','💣','⚠️'];
-    // Couleurs vives pour chaque citation
-    var colors     = ['#e8d8ff','#c0f8e8','#ffe880','#ff8080','#80d8ff','#ffb040','#c0ff80','#ff80c0','#80ffff','#ffc0e0','#a0ff80','#ffdd60'];
-    var glows      = ['rgba(160,80,255,.5)','rgba(0,220,140,.4)','rgba(255,200,0,.5)','rgba(255,100,100,.5)','rgba(91,200,232,.5)','rgba(255,150,40,.4)','rgba(100,255,80,.4)','rgba(255,80,160,.4)','rgba(80,255,255,.4)','rgba(255,180,200,.4)','rgba(140,255,100,.4)','rgba(255,210,60,.4)'];
-    var idx        = 0;
-    var DURATION   = 3500; // ms par citation
-    var progressStart, progressRAF;
-
-    function animateProgress(){
-      var elapsed = Date.now() - progressStart;
-      var pct = Math.min(100, (elapsed / DURATION) * 100);
-      if(progressEl) progressEl.style.width = pct + '%';
-      if(pct < 100) progressRAF = requestAnimationFrame(animateProgress);
-    }
-
-    function showQuote(){
-      if(!quoteEl) return;
-      var i = idx % quotes.length;
-      quoteEl.style.opacity = '0';
-      quoteEl.style.transform = 'translateY(12px) scale(.97)';
-      setTimeout(function(){
-        quoteEl.textContent = quotes[i];
-        quoteEl.style.color = colors[i % colors.length];
-        quoteEl.style.textShadow = '0 0 24px '+glows[i % glows.length]+', 0 0 40px '+glows[i % glows.length];
-        if(iconEl) iconEl.textContent = icons[i % icons.length];
-        if(counterEl) counterEl.textContent = (i+1)+' / '+quotes.length;
-        quoteEl.style.transition = 'opacity .2s ease, transform .2s ease';
-        quoteEl.style.opacity = '1';
-        quoteEl.style.transform = 'translateY(0) scale(1)';
-        if(progressEl){ progressEl.style.width = '0%'; }
-        progressStart = Date.now();
-        cancelAnimationFrame(progressRAF);
-        progressRAF = requestAnimationFrame(animateProgress);
-        idx++;
-      }, 200);
-    }
-    showQuote();
-    setInterval(showQuote, DURATION);
-  })();
-}
 
 function calcToggleSLMode(mode){
   // Si appelé sans argument → toggle
