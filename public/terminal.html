@@ -94,6 +94,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--fm);font-size:13px
 .ntab.on{color:var(--gold2);background:rgba(200,160,60,.06)}
 .ntab.on::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.9}
 .nav-sep{width:1px;background:rgba(200,160,60,.25);margin:7px 3px;flex-shrink:0}
+@media(min-width:900px){.ntab{flex:1 1 auto;justify-content:center;font-size:8.5px;padding:0 8px;white-space:nowrap}}
 
 /* ═══ MAIN ═══ */
 #main{position:fixed;top:74px;left:0;right:0;bottom:0;overflow:hidden}
@@ -989,15 +990,15 @@ body{padding-top:22px;}
 <div id="navwrap">
   <div id="nav-arrow-l" onclick="document.getElementById('navtabs').scrollBy({left:-160,behavior:'smooth'})">◀</div>
   <div id="navtabs">
-    <div class="ntab" onclick="nav('setups')" id="nt-setups" style="color:var(--gold)">🎯 SETUPS PTL</div>
-    <div class="ntab" onclick="nav('ptl')" id="nt-ptl">⚡ STRATS</div>
-    <div class="ntab" onclick="nav('ia')" id="nt-ia" style="background:linear-gradient(135deg,rgba(68,136,255,.18),rgba(68,136,255,.08));border:1px solid rgba(68,136,255,.35);color:#8af">🤖 IA</div>
-    <div class="ntab" onclick="nav('charts')" id="nt-charts">📉 CHARTS</div>
-    <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('fx')" id="nt-fx">💱 FOREX</div>
     <div class="ntab" onclick="nav('indices')" id="nt-indices">💪 DEVISES</div>
+    <div class="ntab" onclick="nav('charts')" id="nt-charts">📉 CHARTS</div>
+    <div class="ntab" onclick="nav('ptl')" id="nt-ptl">⚡ STRATS</div>
+    <div class="ntab" onclick="nav('setups')" id="nt-setups" style="color:var(--gold)">🎯 SETUPS PTL</div>
+    <div class="ntab" onclick="nav('ia')" id="nt-ia" style="background:linear-gradient(135deg,rgba(68,136,255,.18),rgba(68,136,255,.08));border:1px solid rgba(68,136,255,.35);color:#8af">🤖 IA</div>
+    <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('actions')" id="nt-actions">📈 ACTIONS</div>
-    <div class="ntab" onclick="nav('rendement')" id="nt-rendement" style="color:var(--green)">💰 REND.</div>
+    <div class="ntab" onclick="nav('rendement')" id="nt-rendement" style="color:var(--green)">💰 RENDEMENT</div>
     <div class="ntab" onclick="nav('crypto')" id="nt-crypto">🪙 CRYPTO</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('cot')" id="nt-cot">📊 COT</div>
