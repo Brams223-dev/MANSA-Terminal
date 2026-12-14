@@ -999,7 +999,6 @@ body{padding-top:22px;}
     <div class="ntab" onclick="nav('actions')" id="nt-actions">📈 ACTIONS</div>
     <div class="ntab" onclick="nav('rendement')" id="nt-rendement" style="color:var(--green)">💰 REND.</div>
     <div class="ntab" onclick="nav('crypto')" id="nt-crypto">🪙 CRYPTO</div>
-    <div class="ntab" onclick="nav('screener')" id="nt-screener">🔍 SCREENER</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('cot')" id="nt-cot">📊 COT</div>
     <div class="ntab" onclick="nav('dmx')" id="nt-dmx">👥 DMX</div>
@@ -1566,36 +1565,6 @@ body{padding-top:22px;}
   <div id="squawk-list"></div>
 </div>
 
-<div class="panel" id="p-screener">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🔍</span><div><div class="p-title-text">SCREENER — WALL STREET GRADE</div><div class="p-title-sub">Williams %R · Score Buffett · Signal Combiné 30/70 · S&P 500</div></div></div>
-    <span class="badge badge-gold">S&amp;P 500</span>
-  </div>
-  <div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6">Score combiné = <strong style="color:var(--blue)">30% technique</strong> (Williams %R normalisé, oversold &lt; -80) + <strong style="color:var(--gold)">70% fondamental</strong> (10 critères Buffett). Tri par score global décroissant.</div>
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-    <div class="pills" id="scr-pills"></div>
-    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-      <span style="font-size:9px;color:var(--dim)">Min. Buffett:</span>
-      <select id="scr-min-buf" onchange="renderScreener()" style="font-family:var(--fm);font-size:9px;background:var(--s2);border:1px solid var(--border);color:var(--text);padding:3px 6px;border-radius:3px;cursor:pointer">
-        <option value="4">4+/10</option>
-        <option value="5" selected>5+/10</option>
-        <option value="6">6+/10</option>
-        <option value="7">7+/10</option>
-      </select>
-      <span style="font-size:9px;color:var(--dim)">Min. W%R:</span>
-      <select id="scr-min-wpr" onchange="renderScreener()" style="font-family:var(--fm);font-size:9px;background:var(--s2);border:1px solid var(--border);color:var(--text);padding:3px 6px;border-radius:3px;cursor:pointer">
-        <option value="-100">-100</option>
-        <option value="-95" selected>-95</option>
-        <option value="-90">-90</option>
-        <option value="-80">-80</option>
-      </select>
-    </div>
-  </div>
-  <!-- TradingView Stock Screener (chargé dynamiquement) -->
-  <div id="screener-tv" style="margin-bottom:14px;border-radius:8px;overflow:hidden;border:1px solid var(--border2)"></div>
-  <div id="scr-table"></div>
-  <div id="scr-detail" style="display:none"></div>
-</div>
 
 
 <div class="panel" id="p-setups">
@@ -6251,12 +6220,6 @@ function nav(id){
         {"feedMode":"all_symbols","isTransparent":true,"displayMode":"regular","width":"100%","height":320,"colorTheme":"dark","locale":"fr"});
     },50);
   }
-  if(id==='screener'){
-    setTimeout(function(){
-      injectTV('screener-tv','https://s3.tradingview.com/external-embedding/embed-widget-screener.js',
-        {"width":"100%","height":560,"defaultColumn":"overview","defaultScreen":"top_gainers","market":"america","showToolbar":true,"colorTheme":"dark","locale":"fr","isTransparent":true});
-    },50);
-  }
   if(id==='crypto'){
     setTimeout(function(){
       injectTV('crypto-tv-screener-inner','https://s3.tradingview.com/external-embedding/embed-widget-screener.js',
@@ -6567,247 +6530,6 @@ function tick(){
   renderWorldClock();
   /* Sessions */
   renderSessionsBar();
-}
-
-/* ═══════════════════════════════════════════════════
-   SCREENER DATA — Williams %R + Buffett Score
-   Source: Simulé S&P 500 · Méthode: article OpenClaw AI
-   ═══════════════════════════════════════════════════ */
-var SCREENER_DATA=[
-  {t:'V',  n:'Visa Inc.',         sect:'Finance',    wpr:-99.3,buf:8,
-   detail:{roe:28.4,de:0.48,cr:1.82,om:18.2,fcfd:0.44,at:0.58,ic:28.4,es:10,cash:1.2,cap:true},
-   price:'276.84',ch:+0.68,cap:'$558B'},
-  {t:'AXON',n:'Axon Enterprise',  sect:'Défense',    wpr:-98.7,buf:7,
-   detail:{roe:22.1,de:0.31,cr:3.44,om:14.8,fcfd:0.38,at:0.72,ic:18.2,es:8,cash:2.1,cap:true},
-   price:'388.42',ch:+1.82,cap:'$26B'},
-  {t:'TTD', n:'The Trade Desk',   sect:'AdTech',     wpr:-98.1,buf:7,
-   detail:{roe:19.8,de:0.22,cr:2.84,om:16.4,fcfd:0.52,at:0.64,ic:22.8,es:9,cash:3.2,cap:true},
-   price:'124.88',ch:+2.14,cap:'$61B'},
-  {t:'AAPL',n:'Apple Inc.',       sect:'Tech',       wpr:-97.4,buf:7,
-   detail:{roe:147.2,de:1.72,cr:0.98,om:24.4,fcfd:0.88,at:1.14,ic:44.8,es:10,cash:0.84,cap:true},
-   price:'230.44',ch:+0.80,cap:'$3.5T'},
-  {t:'MA',  n:'Mastercard',       sect:'Finance',    wpr:-96.8,buf:8,
-   detail:{roe:188.4,de:2.14,cr:1.28,om:38.2,fcfd:0.92,at:0.62,ic:38.4,es:10,cash:1.44,cap:true},
-   price:'494.22',ch:+0.44,cap:'$456B'},
-  {t:'MSFT',n:'Microsoft',        sect:'Cloud/IA',   wpr:-96.2,buf:9,
-   detail:{roe:34.8,de:0.44,cr:1.84,om:42.4,fcfd:1.14,at:0.54,ic:52.4,es:10,cash:1.84,cap:true},
-   price:'442.88',ch:+1.17,cap:'$3.3T'},
-  {t:'COST',n:'Costco Wholesale', sect:'Retail',     wpr:-95.8,buf:6,
-   detail:{roe:28.2,de:0.38,cr:1.02,om:3.2,fcfd:0.28,at:3.44,ic:38.4,es:10,cash:0.64,cap:true},
-   price:'894.42',ch:+0.92,cap:'$395B'},
-  {t:'UNH', n:'UnitedHealth',     sect:'Santé',      wpr:-95.1,buf:7,
-   detail:{roe:22.4,de:0.84,cr:0.84,om:6.8,fcfd:0.32,at:1.14,ic:14.4,es:10,cash:0.82,cap:true},
-   price:'588.84',ch:-0.34,cap:'$543B'},
-  {t:'GOOGL',n:'Alphabet',        sect:'Search/IA',  wpr:-94.6,buf:8,
-   detail:{roe:28.4,de:0.08,cr:2.84,om:28.2,fcfd:1.44,at:0.62,ic:88.4,es:10,cash:8.44,cap:true},
-   price:'176.24',ch:+0.93,cap:'$2.2T'},
-  {t:'NKE', n:'Nike Inc.',        sect:'Consomm.',   wpr:-93.8,buf:6,
-   detail:{roe:38.4,de:1.44,cr:2.44,om:11.4,fcfd:0.44,at:1.34,ic:14.8,es:9,cash:0.72,cap:false},
-   price:'82.14',ch:+1.44,cap:'$124B'},
-  {t:'BRK',n:'Berkshire Hathaway',sect:'Conglomérat',wpr:-93.2,buf:9,
-   detail:{roe:18.2,de:0.28,cr:2.14,om:14.4,fcfd:0.84,at:0.48,ic:22.4,es:10,cash:2.84,cap:true},
-   price:'454.88',ch:+0.58,cap:'$694B'},
-  {t:'JNJ', n:'Johnson & Johnson',sect:'Pharma',     wpr:-92.4,buf:8,
-   detail:{roe:22.8,de:0.44,cr:1.44,om:22.4,fcfd:0.68,at:0.64,ic:28.8,es:10,cash:1.44,cap:true},
-   price:'162.48',ch:+0.42,cap:'$390B'},
-  {t:'ADBE',n:'Adobe Inc.',       sect:'SaaS',       wpr:-91.8,buf:7,
-   detail:{roe:38.4,de:0.48,cr:1.28,om:34.8,fcfd:0.88,at:0.84,ic:48.4,es:9,cash:1.84,cap:true},
-   price:'518.44',ch:+1.14,cap:'$234B'},
-  {t:'LOW', n:'Lowe\'s Companies',sect:'Retail',     wpr:-91.2,buf:6,
-   detail:{roe:148.4,de:8.44,cr:1.14,om:14.4,fcfd:0.52,at:1.44,ic:12.4,es:10,cash:0.44,cap:true},
-   price:'244.48',ch:+0.84,cap:'$137B'},
-  {t:'HD',  n:'Home Depot',       sect:'Retail',     wpr:-90.4,buf:6,
-   detail:{roe:1448,de:99.8,cr:1.44,om:14.8,fcfd:0.44,at:1.84,ic:18.4,es:10,cash:0.48,cap:true},
-   price:'384.84',ch:+0.64,cap:'$380B'},
-  {t:'META',n:'Meta Platforms',   sect:'Social/IA',  wpr:-89.8,buf:8,
-   detail:{roe:32.4,de:0.14,cr:2.84,om:38.4,fcfd:1.44,at:0.58,ic:188.4,es:8,cash:4.84,cap:true},
-   price:'588.34',ch:+1.45,cap:'$1.49T'},
-  {t:'AMZN',n:'Amazon',           sect:'Cloud',      wpr:-88.4,buf:7,
-   detail:{roe:24.4,de:0.44,cr:1.08,om:8.4,fcfd:0.38,at:1.44,ic:12.4,es:7,cash:0.84,cap:true},
-   price:'212.48',ch:+1.37,cap:'$2.2T'},
-  {t:'WMT', n:'Walmart',          sect:'Retail',     wpr:-87.2,buf:6,
-   detail:{roe:18.4,de:0.64,cr:0.88,om:2.8,fcfd:0.24,at:2.44,ic:12.8,es:10,cash:0.44,cap:true},
-   price:'84.48',ch:+0.28,cap:'$679B'},
-  {t:'PG',  n:'Procter & Gamble', sect:'Consomm.',   wpr:-86.4,buf:7,
-   detail:{roe:34.8,de:0.68,cr:0.84,om:22.8,fcfd:0.72,at:0.64,ic:44.8,es:10,cash:1.44,cap:true},
-   price:'168.42',ch:+0.54,cap:'$394B'},
-  {t:'NVDA',n:'NVIDIA',           sect:'IA/Semi',    wpr:-84.8,buf:8,
-   detail:{roe:122.4,de:0.44,cr:4.44,om:54.8,fcfd:1.84,at:0.98,ic:244,es:8,cash:2.84,cap:true},
-   price:'141.82',ch:+2.34,cap:'$3.5T'},
-];
-
-var SCR_FILTER='all';
-
-function scoreTech(wpr){
-  // Normalize: -100 = perfect, -80 = entry threshold
-  // returns 0-100
-  if(wpr>-80) return 0;
-  return Math.min(100, Math.round((Math.abs(wpr)-80)/20*100));
-}
-function scoreGlobal(wpr,buf){
-  var tech=scoreTech(wpr);
-  return Math.round(tech*0.3 + (buf/10*100)*0.7);
-}
-function wprIntensity(wpr){
-  if(wpr<=-95) return {lbl:'EXTRÊME',col:'var(--red)'};
-  if(wpr<=-90) return {lbl:'TRÈS FORT',col:'var(--orange)'};
-  if(wpr<=-80) return {lbl:'FORT',col:'var(--gold)'};
-  return {lbl:'MODÉRÉ',col:'var(--dim)'};
-}
-
-function renderScreener(){
-  var minBuf=parseInt(document.getElementById('scr-min-buf').value)||5;
-  var minWpr=parseFloat(document.getElementById('scr-min-wpr').value)||-95;
-  // pills
-  var pills=document.getElementById('scr-pills');
-  var filters=[['all','Tous'],['extreme','Extrême ≤-95'],['verystrong','Très Fort ≤-90'],['strong','Fort ≤-80']];
-  pills.innerHTML=filters.map(function(f){
-    return '<span class="pill'+(SCR_FILTER===f[0]?' on':'')+'" onclick="SCR_FILTER=\''+f[0]+'\';renderScreener()">'+f[1]+'</span>';
-  }).join('');
-
-  // filter
-  var data=SCREENER_DATA.filter(function(d){
-    var wprOk=d.wpr<=minWpr;
-    var bufOk=d.buf>=minBuf;
-    var filterOk=SCR_FILTER==='all'||
-      (SCR_FILTER==='extreme'&&d.wpr<=-95)||
-      (SCR_FILTER==='verystrong'&&d.wpr<=-90)||
-      (SCR_FILTER==='strong'&&d.wpr<=-80);
-    return wprOk&&bufOk&&filterOk;
-  });
-  // sort by global score desc
-  data.sort(function(a,b){return scoreGlobal(b.wpr,b.buf)-scoreGlobal(a.wpr,a.buf);});
-
-  var tbl=document.getElementById('scr-table');
-  var det=document.getElementById('scr-detail');
-  det.style.display='none';tbl.style.display='block';
-
-  if(!data.length){
-    tbl.innerHTML='<div style="padding:24px;text-align:center;color:var(--dim);font-size:10px">Aucun résultat avec ces filtres.</div>';
-    return;
-  }
-
-  var h='';
-  h+=tHead(['#','TICKER','NOM','SECTEUR','W%R','BUFFETT','GLOBAL','INTENSITÉ','IA']);
-  data.forEach(function(d,i){
-    var sg=scoreGlobal(d.wpr,d.buf);
-    var ity=wprIntensity(d.wpr);
-    var wprColor=d.wpr<=-95?'var(--red)':d.wpr<=-90?'var(--orange)':d.wpr<=-80?'var(--gold)':'var(--dim)';
-    var sgColor=sg>=75?'var(--green)':sg>=55?'var(--gold)':'var(--dim)';
-    var sgBg=sg>=75?'rgba(0,200,120,.08)':sg>=55?'rgba(200,160,60,.08)':'rgba(68,68,88,.08)';
-    h+=tRow([
-      '<span style="color:var(--faint);font-size:9px">'+(i+1)+'</span>',
-      '<strong style="color:var(--blue);cursor:pointer;text-decoration:none" onmouseover="this.style.color=\'var(--blue2)\'" onmouseout="this.style.color=\'var(--blue)\'" onclick="showScrDetail(\''+d.t+'\')">'+d.t+'</strong>',
-      '<span style="color:var(--text);font-size:10px">'+d.n+'</span>',
-      '<span class="badge badge-blue" style="font-size:7.5px">'+d.sect+'</span>',
-      '<span style="color:'+wprColor+';font-weight:700;font-variant-numeric:tabular-nums">'+d.wpr.toFixed(1)+'</span>',
-      bufBar(d.buf),
-      '<span style="color:'+sgColor+';font-weight:700;font-size:12px;padding:2px 6px;border-radius:4px;background:'+sgBg+'">'+sg+'</span>',
-      '<span style="color:'+ity.col+';font-size:8.5px;font-weight:700;letter-spacing:.04em">'+ity.lbl+'</span>',
-      '<button class="ia-btn" onclick="openAI(\''+d.t+'\')">IA</button>'
-    ]);
-  });
-  h+='</tbody></table></div>';
-  tbl.innerHTML=h;
-}
-
-function bufBar(val){
-  var pct=val/10*100;
-  var col=val>=7?'var(--green)':val>=5?'var(--gold)':'var(--orange)';
-  // mini progress bar + value
-  return '<div style="display:flex;align-items:center;gap:6px">'
-    +'<div style="width:52px;height:5px;background:var(--s3);border-radius:3px;overflow:hidden">'
-    +'<div style="width:'+pct+'%;height:100%;background:'+col+';border-radius:3px;box-shadow:0 0 4px '+col+'44"></div></div>'
-    +'<span style="color:'+col+';font-size:10px;font-weight:700;font-variant-numeric:tabular-nums">'+val+'/10</span>'
-    +'</div>';
-}
-
-function showScrDetail(ticker){
-  var d=SCREENER_DATA.find(function(x){return x.t===ticker;});
-  if(!d) return;
-  var tbl=document.getElementById('scr-table');
-  var det=document.getElementById('scr-detail');
-  tbl.style.display='none';
-  det.style.display='block';
-
-  var sg=scoreGlobal(d.wpr,d.buf);
-  var ity=wprIntensity(d.wpr);
-  var sgColor=sg>=75?'var(--green)':sg>=55?'var(--gold)':'var(--dim)';
-  var chCls=d.ch>=0?'up':'dn';
-
-  var criteria=[
-    {lbl:'ROE > 15%',         val:d.detail.roe+'%',   pass:d.detail.roe>=15},
-    {lbl:'D/E < 0.5',         val:d.detail.de.toFixed(2), pass:d.detail.de<0.5},
-    {lbl:'Current Ratio > 1.5',val:d.detail.cr.toFixed(2),pass:d.detail.cr>=1.5},
-    {lbl:'Marge opérat. > 12%',val:d.detail.om.toFixed(1)+'%',pass:d.detail.om>=12},
-    {lbl:'FCF/Debt > 0.25',   val:d.detail.fcfd.toFixed(2),pass:d.detail.fcfd>=0.25},
-    {lbl:'Asset Turnover > 0.5',val:d.detail.at.toFixed(2),pass:d.detail.at>=0.5},
-    {lbl:'Interest Coverage > 3x',val:d.detail.ic.toFixed(1)+'x',pass:d.detail.ic>=3},
-    {lbl:'Stabilité bénéfices (/10 ans)',val:d.detail.es+'/10',pass:d.detail.es>=8},
-    {lbl:'Cash/Debt > 1.0',   val:d.detail.cash.toFixed(2),pass:d.detail.cash>=1},
-    {lbl:'Allocation capital',val:d.detail.cap?'✔ Rachat/Div':'✘ Mixte',pass:d.detail.cap},
-  ];
-
-  var passCount=criteria.filter(function(c){return c.pass;}).length;
-  var strengths=criteria.filter(function(c){return c.pass;});
-  var concerns=criteria.filter(function(c){return !c.pass;});
-
-  var h='<button class="back-btn" onclick="document.getElementById(\'scr-detail\').style.display=\'none\';document.getElementById(\'scr-table\').style.display=\'block\'">← Retour au screener</button>';
-
-  h+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">';
-  h+=sc(d.t+' — '+d.n,'$'+d.price,'var(--text)','<span class="'+chCls+'">'+(d.ch>=0?'+':'')+d.ch.toFixed(2)+'%</span>');
-  h+=sc('Williams %R',d.wpr.toFixed(1),d.wpr<=-95?'var(--red)':'var(--orange)',ity.lbl);
-  h+=sc('Score Buffett',d.buf+'/10',d.buf>=7?'var(--green)':'var(--gold)',passCount+' critères passés');
-  h+=sc('Score Global',sg+'/100',sgColor,d.sect);
-  h+='</div>';
-
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">';
-
-  // Strengths
-  h+='<div style="background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:12px">';
-  h+='<div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:8px;letter-spacing:.08em">✅ FORCES ('+strengths.length+')</div>';
-  if(strengths.length){
-    h+='<table style="width:100%;border-collapse:collapse">';
-    strengths.forEach(function(c){
-      h+='<tr><td style="padding:3px 0;font-size:9px;color:var(--dim)">'+c.lbl+'</td><td style="padding:3px 0;font-size:9px;color:var(--green);text-align:right;font-weight:700">'+c.val+'</td></tr>';
-    });
-    h+='</table>';
-  } else {
-    h+='<div style="font-size:9px;color:var(--dim)">Aucune force identifiée.</div>';
-  }
-  h+='</div>';
-
-  // Concerns
-  h+='<div style="background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:12px">';
-  h+='<div style="font-size:10px;font-weight:700;color:var(--red);margin-bottom:8px;letter-spacing:.08em">⚠️ POINTS DE VIGILANCE ('+concerns.length+')</div>';
-  if(concerns.length){
-    h+='<table style="width:100%;border-collapse:collapse">';
-    concerns.forEach(function(c){
-      h+='<tr><td style="padding:3px 0;font-size:9px;color:var(--dim)">'+c.lbl+'</td><td style="padding:3px 0;font-size:9px;color:var(--red);text-align:right;font-weight:700">'+c.val+'</td></tr>';
-    });
-    h+='</table>';
-  } else {
-    h+='<div style="font-size:9px;color:var(--green)">Tous les critères passés !</div>';
-  }
-  h+='</div>';
-  h+='</div>';
-
-  // Full criteria table
-  h+='<div style="background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px">';
-  h+='<div style="font-size:10px;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:.08em">📋 10 CRITÈRES BUFFETT — ANALYSE DÉTAILLÉE</div>';
-  h+='<table class="data-table"><thead>'+tHead(['CRITÈRE','VALEUR','SEUIL','STATUT'])+'</thead><tbody>';
-  var seuils=['≥ 15%','< 0.50','≥ 1.50','≥ 12%','≥ 0.25','≥ 0.50','≥ 3.0x','≥ 8/10','≥ 1.00','Oui'];
-  criteria.forEach(function(c,i){
-    var st=c.pass
-      ?'<span style="color:var(--green);font-weight:700">✅ PASS</span>'
-      :'<span style="color:var(--red);font-weight:700">❌ FAIL</span>';
-    h+=tRow([c.lbl,'<strong style="color:'+(c.pass?'var(--green)':'var(--red)')+'">'+c.val+'</strong>','<span style="color:var(--dim)">'+seuils[i]+'</span>',st]);
-  });
-  h+='</tbody></table></div>';
-
-  h+='<div style="font-size:9px;color:var(--faint);line-height:1.6">⚠ Données simulées à des fins éducatives. Score combiné = 30% Williams %R + 70% Buffett. Ne constitue pas un conseil en investissement.</div>';
-
-  det.innerHTML=h;
 }
 
 /* ═══════════════════════════════════════════════════
@@ -12926,7 +12648,6 @@ window.addEventListener('load', function(){
 var SEARCH_INDEX = [
   // Panels
   {cat:'PANELS',icon:'📊',name:'Marchés',hint:'Vue globale',key:'marches',action:function(){nav('marches');}},
-  {cat:'PANELS',icon:'🔍',name:'Screener',hint:'Scanner multi-critères',key:'screener',action:function(){nav('screener');}},
   {cat:'PANELS',icon:'📈',name:'Charts',hint:'Graphiques TradingView',key:'charts',action:function(){nav('charts');}},
   {cat:'PANELS',icon:'⚡',name:'Setups PTL',hint:'Signaux Structure Protocol',key:'setups',action:function(){nav('setups');}},
   {cat:'PANELS',icon:'🏛',name:'Smart Money',hint:'Positions grandes banques',key:'smart',action:function(){nav('smart');}},
@@ -13480,7 +13201,6 @@ async function gateSubmit(){
 })();
 
 
-renderScreener();
 renderSetups();
 nav('wei');
 addPanelTips();
