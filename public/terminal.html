@@ -1009,7 +1009,6 @@ body{padding-top:22px;}
     <div class="ntab" onclick="nav('mva')" id="nt-mva" style="background:linear-gradient(135deg,rgba(0,200,120,.14),rgba(68,136,255,.08));border:1px solid rgba(0,200,120,.35);color:#00c878;font-weight:900">🧠 MVA</div>
     <div class="ntab" onclick="nav('heatmap')" id="nt-heatmap">🌡️ HEAT</div>
     <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
-    <div class="ntab" onclick="nav('backtest')" id="nt-backtest">🔬 BACKTEST</div>
     <div class="ntab" onclick="nav('ia')" id="nt-ia" style="background:linear-gradient(135deg,rgba(68,136,255,.18),rgba(68,136,255,.08));border:1px solid rgba(68,136,255,.35);color:#8af">🤖 IA</div>
     <div class="ntab" onclick="nav('news')" id="nt-news">📰 NEWS</div>
     <div class="ntab" onclick="nav('squawk')" id="nt-squawk">🔊 SQUAWK</div>
@@ -1487,15 +1486,6 @@ body{padding-top:22px;}
   <div id="perf-content"></div>
 </div>
 
-<div class="panel" id="p-backtest">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🔬</span><div><div class="p-title-text">BACKTESTING PTL — MOTEUR PRO</div><div class="p-title-sub">Moteur de simulation algorithmique · 15 ans de données · 4 stratégies PTL · Métriques institutionnelles</div></div></div>
-    <div class="p-title-right">
-      <span style="font-size:8px;color:var(--dim)">Monte Carlo · Sharpe · Calmar · Heatmap mensuelle</span>
-    </div>
-  </div>
-  <div id="backtest-content"></div>
-</div>
 
 
 <div class="panel" id="p-ia">
@@ -6326,7 +6316,6 @@ function nav(id){
   if(id==='ia'){renderIAPanel();}
   if(id==='macro'){renderMacro();}
   if(id==='mva'){renderMVA();}
-  if(id==='backtest'){renderBacktest();}
   if(id==='cot'){renderCOT();}
   if(id==='dmx'){renderDMX();}
   if(id==='saison'){renderSaison(SZ_PAIR||'EUR/USD');}
