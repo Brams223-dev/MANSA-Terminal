@@ -224,13 +224,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--fm);font-size:13px
 .news-tag{font-size:8px;padding:1px 7px;border-radius:4px;border:1px solid;font-weight:700}
 .news-title{font-size:11px;color:var(--text);line-height:1.6}
 
-/* ═══ SQUAWK ═══ */
-.sq-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(26,26,46,.5)}
-.sq-item:last-child{border-bottom:none}
-.sq-time{font-size:8px;color:var(--dim);width:38px;flex-shrink:0;padding-top:2px;font-variant-numeric:tabular-nums}
-.sq-cat{font-size:8px;padding:2px 8px;border-radius:4px;height:fit-content;flex-shrink:0;white-space:nowrap;font-weight:700;letter-spacing:.06em}
-.sq-msg{font-size:11px;color:var(--text);line-height:1.6;flex:1}
-
 /* ═══ CALENDAR ═══ */
 .cal-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(26,26,46,.5);border-radius:4px;transition:background .12s}
 .cal-item:hover{background:rgba(255,255,255,.015)}
@@ -1016,7 +1009,6 @@ body{padding-top:22px;}
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('macro')" id="nt-macro">📆 MACRO</div>
     <div class="ntab" onclick="nav('news')" id="nt-news">📰 NEWS</div>
-    <div class="ntab" onclick="nav('squawk')" id="nt-squawk">🔊 SQUAWK</div>
     <div class="ntab" onclick="nav('sessions')" id="nt-sessions">🕐 SESSIONS</div>
     <div class="nav-sep"></div>
     <div class="ntab" onclick="nav('api')" id="nt-api">🔌 API</div>
@@ -1565,13 +1557,6 @@ body{padding-top:22px;}
   <div id="news-list"></div>
 </div>
 
-<div class="panel" id="p-squawk">
-  <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">🔊</span><div><div class="p-title-text">SQUAWK — FLUX INSTITUTIONNEL</div><div class="p-title-sub">Commentaires pros en temps réel</div></div></div>
-    <span class="badge badge-live">LIVE</span>
-  </div>
-  <div id="squawk-list"></div>
-</div>
 
 
 
@@ -2756,17 +2741,6 @@ var NEWS=[
   {time:'07:55',title:'PMI manufacturier zone euro 45.8 — contraction persistante',tags:['EUR','PMI'],bull:false},
   {time:'07:02',title:'WTI sous $72 — stocks US en hausse inattendue +4.2Mb',tags:['WTI','Pétrole'],bull:false},
   {time:'06:18',title:'BRVM : Sonatel et Ecobank en tête des gains, indice +0.62%',tags:['BRVM','Afrique'],bull:true},
-];
-
-var SQUAWK=[
-  {time:'14:35',cat:'MACRO',col:'var(--gold)',msg:'Fed minutes : membres divisés sur timing de prochaine hausse. Dollar en légère baisse.'},
-  {time:'14:12',cat:'FOREX',col:'var(--blue)',msg:'EUR/USD : cassure de 1.0860 — prochain niveau 1.0900. Attention NFP cet après-midi.'},
-  {time:'13:48',cat:'RISK',col:'var(--orange)',msg:'Risk-off léger — Yen en demande, Gold tient $2680. Corrélation DXY inversée.'},
-  {time:'13:22',cat:'IA',col:'var(--purple)',msg:'NVDA : accumulation institutionnelle détectée sur options. Call $160 Jan avec fort OI.'},
-  {time:'12:55',cat:'AFRIQUE',col:'var(--cyan)',msg:'Naira stabilisé après intervention CBN. USD/NGN range 1630-1650 attendu cette semaine.'},
-  {time:'12:30',cat:'CRYPTO',col:'var(--green)',msg:'BTC : break de range $66K-$68K. Si clôture > $68 500, prochain objectif $72 000.'},
-  {time:'11:48',cat:'MACRO',col:'var(--gold)',msg:'PMI Caixin manufacturier Chine 50.3 vs 49.8 attendu. AUD, NZD en légère hausse.'},
-  {time:'11:14',cat:'FOREX',col:'var(--blue)',msg:'GBP/USD : support 1.2940 testé. Rebond si CPI UK mardi > 2.2%.'},
 ];
 
 var AI_DB={
@@ -6095,35 +6069,6 @@ function renderNews(){
   document.getElementById('news-list').innerHTML=h;
 }
 
-/* SQUAWK */
-var _squawkTimer=null;
-function renderSquawk(){
-  var now=new Date();
-  var pad=function(m){return String(m).padStart(2,'0');};
-  var hh=pad(now.getHours()); var mm=now.getMinutes();
-  var dynamic=[
-    {time:hh+':'+pad(mm),cat:'LIVE',col:'var(--green)',msg:'Session active · Liquidité institutionnelle normale · Spreads serrés.'},
-    {time:hh+':'+pad(Math.max(0,mm-4)),cat:'FOREX',col:'var(--blue)',msg:'EUR/USD : test résistance 1.0870 · Retail 62% Long (DMX) → biais baissier contrarien.'},
-    {time:hh+':'+pad(Math.max(0,mm-9)),cat:'MACRO',col:'var(--gold)',msg:'DXY dollar index en consolidation 104-105 · Pas de catalyseur macro immédiat.'},
-    {time:hh+':'+pad(Math.max(0,mm-15)),cat:'GOLD',col:'var(--orange)',msg:'XAU/USD : résistance $2 725 testée · Zone d\'achat $2 695-2 700 en surveillance PTL.'},
-    {time:hh+':'+pad(Math.max(0,mm-22)),cat:'GBP',col:'var(--blue)',msg:'GBP/USD : support 1.2950 · Retail 68% Long → signal contrarien baissier selon DMX.'},
-    {time:hh+':'+pad(Math.max(0,mm-30)),cat:'AFRIQUE',col:'var(--cyan)',msg:'BVMAC · NGX · JSE : volumes modérés · Surveiller ouverture US 15h30 Paris.'},
-    {time:hh+':'+pad(Math.max(0,mm-40)),cat:'CRYPTO',col:'var(--purple)',msg:'BTC consolide $67K-$69K · ETF spot inflows positifs · Biais haussier court terme.'},
-    {time:hh+':'+pad(Math.max(0,mm-50)),cat:'INDICES',col:'var(--cyan)',msg:'NAS100 : momentum haussier · DAX neutre · SPX proche ATH — vigilance risk-off.'},
-  ].concat(SQUAWK);
-  var el=document.getElementById('squawk-list');
-  if(!el) return;
-  el.innerHTML=dynamic.map(function(d){
-    return '<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)">'
-      +'<span style="font-size:9px;color:var(--dim);flex-shrink:0;font-variant-numeric:tabular-nums;padding-top:1px;min-width:40px">'+d.time+'</span>'
-      +'<span style="flex-shrink:0;padding:2px 7px;border-radius:4px;font-size:8px;font-weight:700;background:'+d.col+'18;border:1px solid '+d.col+'44;color:'+d.col+'">'+d.cat+'</span>'
-      +'<span style="font-size:9px;color:var(--text);line-height:1.5;flex:1">'+d.msg+'</span>'
-      +'</div>';
-  }).join('');
-  if(_squawkTimer) clearInterval(_squawkTimer);
-  _squawkTimer=setInterval(function(){if(CURRENT_TAB==='squawk')renderSquawk();else clearInterval(_squawkTimer);},60000);
-}
-
 /* AI PANEL */
 function openAI(sym){
   var d=AI_DB[sym]||{bias:'ANALYSE EN COURS',bull:null,score:50,resume:'Données en cours d\'analyse.',macro:'Consultez les autres onglets pour les données disponibles.',technique:'Utilise WEI pour la vue globale.',r1:'—',r2:'—',s1:'—',s2:'—',tags:['En cours']};
@@ -6220,7 +6165,6 @@ function nav(id){
   if(id==='cot'){renderCOT();}
   if(id==='dmx'){renderDMX();}
   if(id==='saison'){renderSaison(SZ_PAIR||'EUR/USD');}
-  if(id==='squawk'){renderSquawk();}
   if(id==='setups'){renderSetups();}
   if(id==='news'){
     setTimeout(function(){
@@ -7019,7 +6963,6 @@ var PANEL_TIPS={
   'brvm':'Bourse Régionale des Valeurs Mobilières — 8 pays UEMOA. Focus africain exclusif à Mansa Terminal.',
   'macro':'Événements économiques du jour classés par impact. Vert = résultat > prévision (bullish devise). Rouge = inverse.',
   'news':'Actualités triées par biais (bullish/bearish) avec tags instruments pour filtrer rapidement.',
-  'squawk':'Flux de commentaires institutionnels en temps réel — comme un squawk box d\'un broker prime.',
   'screener':'Score combiné 30% W%R (technique) + 70% Buffett (fondamental). Filtre les meilleures opportunités buy S&P500.',
   'setups':'Scoring automatique des 3 stratégies PTL. 🔥 FORT = 4/4 critères. Confirmer toujours sur chart avant d\'entrer.',
   'charts':'Graphiques bougies/courbe/barres avec EMA. 4 layouts disponibles. Tooltip OHLCV au survol.',
@@ -7060,7 +7003,6 @@ var TAB_GUIDE={
  'mva':{t:'MVA — Macro Vision AI',w:'Une lecture IA de l\'économie mondiale : les banques centrales, les news, et des scénarios possibles sur le Forex.',u:'Lis les scénarios pour comprendre pourquoi une devise pourrait monter ou baisser, puis croise avec tes setups.',g:[['Banque centrale','Institution qui fixe les taux d\'intérêt d\'un pays (Fed aux États-Unis, BCE en zone euro). Ses décisions font bouger les devises.'],['Taux d\'intérêt','Plus ils montent, plus la devise est souvent attirante.'],['Scénario','Une hypothèse sur ce qui peut arriver, pas une prédiction.']]},
  'macro':{t:'MACRO — calendrier économique',w:'La liste des publications économiques importantes (emploi, inflation, décisions de taux) avec leur impact attendu.',u:'Avant de trader, regarde si un événement à fort impact approche : le prix peut bouger fort et vite. Vert = résultat meilleur que prévu pour la devise, rouge = moins bon.',g:[['NFP','Rapport sur l\'emploi américain, publié le premier vendredi du mois. Très suivi.'],['CPI','Indice des prix à la consommation : mesure l\'inflation.'],['PMI','Indice d\'activité des entreprises : au-dessus de 50, l\'économie s\'étend.'],['FOMC','Réunion de la banque centrale américaine (Fed) qui décide des taux.'],['Prévision / Résultat','Le marché réagit à l\'écart entre ce qui était attendu et ce qui est publié.']]},
  'news':{t:'NEWS',w:'Les actualités des marchés en direct, avec un biais (haussier ou baissier) et les paires concernées.',u:'Filtre par instrument pour ne voir que ce qui t\'intéresse. Les étoiles indiquent l\'importance de la nouvelle.',g:[['Bullish / Bearish','Haussier / baissier : la nouvelle pousse le prix vers le haut ou vers le bas.'],['Importance ⭐','Plus il y a d\'étoiles, plus la nouvelle peut faire bouger le marché.']]},
- 'squawk':{t:'SQUAWK',w:'Un flux de commentaires de pros en direct, comme la radio interne d\'une salle de marché.',u:'Garde-le ouvert pendant les moments clés (publications, ouverture de Londres et de New York) pour réagir vite aux infos.',g:[['Squawk box','Haut-parleur des salles de marché qui annonce les infos importantes en temps réel.']]},
  'sessions':{t:'SESSIONS DE TRADING',w:'Les horaires des grandes places boursières (Tokyo, Londres, New York) et les meilleurs moments pour trader chaque paire.',u:'Le marché bouge surtout quand plusieurs sessions sont ouvertes en même temps. Regarde quelle session est active et quelles paires sont les plus agitées.',g:[['Session','Période pendant laquelle une grande place financière est ouverte.'],['Chevauchement','Moment où deux sessions sont ouvertes (ex. Londres + New York) : souvent le plus actif.'],['Volatilité','Amplitude des mouvements de prix : forte = ça bouge beaucoup.'],['Corrélation','Deux actifs qui bougent ensemble (ou en sens inverse).']]},
  'api':{t:'API — sources de données',w:'Montre d\'où viennent les données du terminal et si chaque source fonctionne.',u:'Utile surtout pour vérifier qu\'une donnée est bien en direct. Tu n\'as rien à configurer.',g:[['API','Un canal par lequel le terminal récupère automatiquement des données chez un fournisseur.'],['Temps réel','Données mises à jour en continu, avec un éventuel petit délai.']]},
  'community':{t:'COMMUNITY',w:'Pour rejoindre la communauté Process Trading Life : formation, signaux et accompagnement.',u:'Choisis le lien qui te correspond pour échanger avec les autres membres.',g:[]}
@@ -13200,7 +13142,6 @@ renderCrypto();
 renderBRVM();
 renderMacro();
 renderNews();
-renderSquawk();
 /* ═══ AUTH SYSTEM v2 ═══ */
 var PTL_SESSION = 'GHOST';
 
@@ -13306,7 +13247,10 @@ async function gateSubmit(){
 
 /* Boot — init Supabase et vérifie si déjà connecté */
 (function mansaBootGate(){
-  mansaInitSupabase();
+  /* mansaInitSupabase est défini dans le 2e bloc <script> : à ce stade il n'existe pas encore.
+     Sans ce garde, l'erreur stoppait tout le script ici (nav('wei'), aides, guides jamais exécutés).
+     L'init réelle est faite en bas de page par l'appel mansaInitSupabase() du 2e bloc. */
+  if(typeof mansaInitSupabase==='function') mansaInitSupabase();
   /* mansaInitSupabase déclenche onAuthStateChange : si session active → hide gate */
   /* Fallback : si pas de réponse en 2s → toujours afficher le gate */
 })();
