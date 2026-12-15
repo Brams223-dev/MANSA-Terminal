@@ -2797,12 +2797,7 @@ function fxConfluenceScore(d){
   if(d.cot==='Long')score+=d.cotP>=75?30:d.cotP>=60?20:10;
   else if(d.cot==='Short')score+=d.cotP>=75?0:d.cotP>=60?10:20;
   else score+=15;
-  // DMX contrarien (25 pts) : retail <30% = instit Long = haussier pour base
-  if(d.dmx<=25)score+=25;
-  else if(d.dmx<=35)score+=18;
-  else if(d.dmx>=75)score+=0;
-  else if(d.dmx>=65)score+=5;
-  else score+=12;
+  // DMX exclu du score : pas de source réelle de positionnement retail
   // Signal (20 pts)
   if(d.sig==='Haussier')score+=20;
   else if(d.sig==='Baissier')score+=0;
@@ -2819,6 +2814,7 @@ function fxConfluenceScore(d){
     var diff=bS-qS;
     score+=diff>=20?10:diff>=10?7:diff>0?4:0;
   }
+  score=Math.round(score*100/75); // 75 pts max sans DMX, ramené sur 100
   return Math.min(100,Math.max(0,score));
 }
 
@@ -2826,7 +2822,6 @@ function fxConfluenceScore(d){
 function fxBias(d){
   var bullPts=0,bearPts=0;
   if(d.cot==='Long')bullPts+=2; else if(d.cot==='Short')bearPts+=2;
-  if(d.dmx<=35)bullPts+=2; else if(d.dmx>=65)bearPts+=2;
   if(d.sig==='Haussier')bullPts+=2; else if(d.sig==='Baissier')bearPts+=2;
   if(d.szC==='bull')bullPts+=1; else if(d.szC==='bear')bearPts+=1;
   if(bullPts>bearPts) return 'LONG';
@@ -2914,8 +2909,7 @@ function renderFXScan(){
       // checkmarks confluences
       +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
       +'<span style="font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba('+(cotOk?'0,200,120':'255,80,80')+',.1);color:'+(cotOk?'var(--green)':'#ff6b6b')+'">COT '+(cotOk?'✓':'✗')+'</span>'
-      +'<span style="font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba('+(dmxOk?'0,200,120':'255,80,80')+',.1);color:'+(dmxOk?'var(--green)':'#ff6b6b')+'">DMX '+(dmxOk?'✓':'✗')+'</span>'
-      +'<span style="font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba('+(szOk?'0,200,120':'255,80,80')+',.1);color:'+(szOk?'var(--green)':'#ff6b6b')+'">SAISON '+(szOk?'✓':'✗')+'</span>'
+            +'<span style="font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba('+(szOk?'0,200,120':'255,80,80')+',.1);color:'+(szOk?'var(--green)':'#ff6b6b')+'">SAISON '+(szOk?'✓':'✗')+'</span>'
       +'<span style="font-size:7.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba('+(sigOk?'0,200,120':'255,80,80')+',.1);color:'+(sigOk?'var(--green)':'#ff6b6b')+'">SIGNAL '+(sigOk?'✓':'✗')+'</span>'
       +'</div>'
       // force devises
@@ -3140,7 +3134,7 @@ function renderCOT(){
     var bull=d.l>50;var extreme=d.l>=75||d.sh>=75;
     h+='<div class="cot-row">';
     h+='<div class="cot-top">';
-    h+='<span class="cot-sym">'+d.s+'</span>';
+    h+='<span class="cot-sym">'+d.s+(COT_REAL.ok&&!d.real?' <span style="font-size:7px;color:var(--dim)">indicatif</span>':'')+'</span>';
     h+='<div style="text-align:right">';
     h+='<span class="'+(bull?'up':'dn')+'" style="font-size:10px;font-weight:700">'+d.net+'</span>';
     h+='<br><span class="neu" style="font-size:8px">Semaine: '+d.chg+'</span>';
@@ -3168,6 +3162,7 @@ function renderDMX(){
       he+='</div>';
     });
   }
+  he='<div style="font-size:9px;line-height:1.6;color:var(--gold);background:rgba(200,160,60,.08);border:1px solid rgba(200,160,60,.3);border-radius:6px;padding:8px 10px;margin-bottom:10px">⚠ Données de démonstration : le positionnement retail n\'a pas encore de source réelle. Ces chiffres ne sont pas utilisés dans le score de confluence.</div>'+he;
   document.getElementById('dmx-extremes').innerHTML=he;
   var h='<div class="s-head">POSITIONNEMENT RETAIL — TOUTES PAIRES</div>';
   DMX_DATA.forEach(function(d){
@@ -6539,18 +6534,18 @@ function buildSetupsFX(cotData,strengthArr){
 
 // Fallback statique si les APIs sont KO
 var SETUPS_FX_FALLBACK=[
-  {p:'EUR/USD', cot:62,cotD:'Long',dmx:84,saison:getSaison('EUR/USD')||'bear', macro:true, wpr:-62, sig:'Neutre',  cat:'fx'},
-  {p:'GBP/USD', cot:58,cotD:'Long',dmx:31,saison:getSaison('GBP/USD')||'bear', macro:true, wpr:-44, sig:'Haussier',cat:'fx'},
-  {p:'USD/JPY', cot:55,cotD:'Short',dmx:58,saison:getSaison('USD/JPY')||'bull',macro:false,wpr:-38, sig:'Haussier',cat:'fx'},
-  {p:'USD/CHF', cot:60,cotD:'Short',dmx:22,saison:getSaison('USD/CHF')||'bull',macro:true, wpr:-44, sig:'Haussier',cat:'fx'},
-  {p:'AUD/USD', cot:52,cotD:'Short',dmx:38,saison:getSaison('AUD/USD')||'bear',macro:true, wpr:-78, sig:'Baissier',cat:'fx'},
-  {p:'NZD/USD', cot:50,cotD:'Short',dmx:44,saison:getSaison('NZD/USD')||'bear',macro:true, wpr:-82, sig:'Baissier',cat:'fx'},
-  {p:'EUR/GBP', cot:44,cotD:'Short',dmx:96,saison:getSaison('EUR/GBP')||'neu', macro:true, wpr:-91, sig:'Neutre',  cat:'fx'},
-  {p:'EUR/JPY', cot:65,cotD:'Long', dmx:65,saison:getSaison('EUR/JPY')||'bull',macro:false,wpr:-55, sig:'Haussier',cat:'fx'},
-  {p:'GBP/JPY', cot:68,cotD:'Long', dmx:68,saison:getSaison('GBP/JPY')||'bull',macro:false,wpr:-48, sig:'Haussier',cat:'fx'},
-  {p:'EUR/AUD', cot:72,cotD:'Long', dmx:91,saison:getSaison('EUR/AUD')||'bull',macro:true, wpr:-88, sig:'Haussier',cat:'fx'},
-  {p:'XAU/USD', cot:78,cotD:'Long', dmx:72,saison:getSaison('XAU/USD')||'bull',macro:true, wpr:-34, sig:'Haussier',cat:'commo'},
-  {p:'XAG/USD', cot:66,cotD:'Long', dmx:58,saison:getSaison('XAG/USD')||'bull',macro:true, wpr:-42, sig:'Haussier',cat:'commo'},
+  {p:'EUR/USD', cot:62,cotD:'Long',dmx:50,saison:getSaison('EUR/USD')||'bear', macro:true, wpr:-62, sig:'Neutre',  cat:'fx'},
+  {p:'GBP/USD', cot:58,cotD:'Long',dmx:50,saison:getSaison('GBP/USD')||'bear', macro:true, wpr:-44, sig:'Haussier',cat:'fx'},
+  {p:'USD/JPY', cot:55,cotD:'Short',dmx:50,saison:getSaison('USD/JPY')||'bull',macro:false,wpr:-38, sig:'Haussier',cat:'fx'},
+  {p:'USD/CHF', cot:60,cotD:'Short',dmx:50,saison:getSaison('USD/CHF')||'bull',macro:true, wpr:-44, sig:'Haussier',cat:'fx'},
+  {p:'AUD/USD', cot:52,cotD:'Short',dmx:50,saison:getSaison('AUD/USD')||'bear',macro:true, wpr:-78, sig:'Baissier',cat:'fx'},
+  {p:'NZD/USD', cot:50,cotD:'Short',dmx:50,saison:getSaison('NZD/USD')||'bear',macro:true, wpr:-82, sig:'Baissier',cat:'fx'},
+  {p:'EUR/GBP', cot:44,cotD:'Short',dmx:50,saison:getSaison('EUR/GBP')||'neu', macro:true, wpr:-91, sig:'Neutre',  cat:'fx'},
+  {p:'EUR/JPY', cot:65,cotD:'Long', dmx:50,saison:getSaison('EUR/JPY')||'bull',macro:false,wpr:-55, sig:'Haussier',cat:'fx'},
+  {p:'GBP/JPY', cot:68,cotD:'Long', dmx:50,saison:getSaison('GBP/JPY')||'bull',macro:false,wpr:-48, sig:'Haussier',cat:'fx'},
+  {p:'EUR/AUD', cot:72,cotD:'Long', dmx:50,saison:getSaison('EUR/AUD')||'bull',macro:true, wpr:-88, sig:'Haussier',cat:'fx'},
+  {p:'XAU/USD', cot:78,cotD:'Long', dmx:50,saison:getSaison('XAU/USD')||'bull',macro:true, wpr:-34, sig:'Haussier',cat:'commo'},
+  {p:'XAG/USD', cot:66,cotD:'Long', dmx:50,saison:getSaison('XAG/USD')||'bull',macro:true, wpr:-42, sig:'Haussier',cat:'commo'},
 ];
 var SETUPS_FX = SETUPS_FX_FALLBACK.slice(); // sera mis à jour après fetch
 
@@ -8307,7 +8302,7 @@ function searchInstitutional(query){
 function renderSmartMoney(){
   var el=document.getElementById('smart-content');
   if(!el)return;
-  var h='';
+  var h='<div style="font-size:9px;line-height:1.6;color:var(--gold);background:rgba(200,160,60,.08);border:1px solid rgba(200,160,60,.3);border-radius:6px;padding:8px 10px;margin-bottom:10px">⚠ Données de démonstration : les flux par banque ne viennent pas d\'une source réelle. Pour le positionnement institutionnel réel, utilise l\'onglet COT (CFTC).</div>';
 
   /* ── Barre de recherche institutionnelle ── */
   h+='<div style="background:linear-gradient(135deg,rgba(200,160,60,.08),var(--s1));border:1px solid rgba(200,160,60,.3);border-radius:10px;padding:14px 18px;margin-bottom:14px">';
