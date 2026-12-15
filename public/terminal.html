@@ -3104,9 +3104,25 @@ function showFXDetail(pair){
   det.innerHTML=h;det.style.display='block';
 }
 
-/* COT */
+/* COT — données réelles CFTC via /api/cot (USD, XAU, BTC restent indicatifs) */
+var COT_REAL={ok:false,date:'',tried:false};
+function cotFmt(n){var a=Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (n>=0?'+':'-')+a;}
+function loadRealCOT(){
+  COT_REAL.tried=true;
+  fetch('/api/cot').then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!j.data) throw new Error('cot');
+    var n=0,dt='';
+    COT_DATA.forEach(function(d){
+      var r=j.data[d.s]; if(!r) return;
+      d.l=r.bullPct; d.sh=100-r.bullPct; d.net=cotFmt(r.ncNet); d.chg=cotFmt(r.netChange); d.real=true; n++; dt=r.date||dt;
+    });
+    if(n){COT_REAL.ok=true;COT_REAL.date=(dt||'').slice(0,10);}
+    renderCOT();
+  }).catch(function(){renderCOT();});
+}
 function renderCOT(){
   var h='';
+  h+='<div style="font-size:9px;margin-bottom:8px;color:'+(COT_REAL.ok?'var(--green)':'var(--dim)')+'">'+(COT_REAL.ok?'● Données réelles CFTC — rapport du '+COT_REAL.date+' (devises FX). USD, XAU, BTC : indicatif.':(COT_REAL.tried?'○ Données de démonstration (CFTC indisponible)':'○ Chargement CFTC…'))+'</div>';
   COT_DATA.forEach(function(d){
     var bull=d.l>50;var extreme=d.l>=75||d.sh>=75;
     h+='<div class="cot-row">';
@@ -13092,7 +13108,7 @@ renderTopbarIndices();
 setTimeout(function(){fetchCoinGecko();fetchExchangeRate();},1200);
 renderWEI();
 renderFX('all');
-renderCOT();
+renderCOT();loadRealCOT();
 renderDMX();
 renderSaison('EUR/USD');
 renderActions('growth');
