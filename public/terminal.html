@@ -3107,6 +3107,19 @@ function showFXDetail(pair){
 /* COT — données réelles CFTC via /api/cot (USD, XAU, BTC restent indicatifs) */
 var COT_REAL={ok:false,date:'',tried:false};
 function cotFmt(n){var a=Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (n>=0?'+':'-')+a;}
+function cotToFX(cd){
+  function b(c){return c==='USD'?50:(cd[c]?cd[c].bullPct:null);}
+  FX.forEach(function(f){
+    var q=f.p.split('/'); if(q.length!==2) return;
+    var bb=b(q[0]), bq=b(q[1]);
+    if(bb===null||bq===null||(q[0]==='USD'&&q[1]==='USD')) return;
+    var diff=bb-bq;
+    f.cot=diff>=5?'Long':diff<=-5?'Short':'—';
+    f.cotP=Math.min(100,Math.round(50+Math.abs(diff)));
+    f.cotReal=true;
+  });
+  try{renderFXScan();}catch(e){}
+}
 function loadRealCOT(){
   COT_REAL.tried=true;
   fetch('/api/cot').then(function(r){return r.json();}).then(function(j){
@@ -3116,7 +3129,7 @@ function loadRealCOT(){
       var r=j.data[d.s]; if(!r) return;
       d.l=r.bullPct; d.sh=100-r.bullPct; d.net=cotFmt(r.ncNet); d.chg=cotFmt(r.netChange); d.real=true; n++; dt=r.date||dt;
     });
-    if(n){COT_REAL.ok=true;COT_REAL.date=(dt||'').slice(0,10);}
+    if(n){COT_REAL.ok=true;COT_REAL.date=(dt||'').slice(0,10);cotToFX(j.data);}
     renderCOT();
   }).catch(function(){renderCOT();});
 }
@@ -12656,12 +12669,7 @@ function handleTickerClick(el){ var sym=el.getAttribute('data-sym')||el.textCont
 
 // Rafraîchir les prix toutes les 30s avec variation aléatoire simulée
 function refreshTicker(){
-  TICKER_DATA.forEach(function(d){
-    var move = (Math.random()-0.48)*0.15;
-    d.price = Math.max(0, d.price * (1 + move/100));
-    d.chg = Math.round((d.chg + (Math.random()-0.5)*0.1)*100)/100;
-  });
-  buildTicker();
+  buildTicker(); // prix réels uniquement, plus de variation simulée
 }
 
 // Init au chargement
