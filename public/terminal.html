@@ -9328,6 +9328,11 @@ function renderPTL_DS(){
     {l:'Saisonnalité favorable (mois en cours)',sub:'Pas de trade en mars · aucune entrée entre 21h et 8h'},
     {l:'Ratio R/R ≥ 2.5 (objectif 4.5+)',sub:'SL sous dernier bas structurel et EMA 100 · TP sur la clôture de la bougie d\'origine'},
   ],'var(--gold)');
+  h+='<div style="margin-top:10px;padding:9px 11px;border:1px dashed var(--border3);border-radius:6px;background:rgba(200,160,60,.04)">'
+    +'<div style="display:flex;gap:8px"><input type="checkbox" id="opt-ds-cot" style="margin-top:2px;accent-color:var(--gold);flex-shrink:0">'
+    +'<label for="opt-ds-cot" style="font-size:9px;color:var(--text);cursor:pointer;line-height:1.5">📊 Biais banques (COT) aligné avec ce trade ? <span style="font-size:8px;color:var(--gold2)">· OPTIONNEL</span>'
+    +'<span style="display:block;font-size:8px;color:var(--dim)">Ne compte pas dans le score. Les banques soutiennent-elles la devise forte contre la faible (SMART $ → Banques) ? Note la réponse dans ton journal pour comparer tes résultats après un mois.</span></label></div>'
+    +'<div onclick="nav(\'smart\');setTimeout(function(){showSMTab(\'banks\')},80)" style="display:inline-block;margin-top:6px;cursor:pointer;font-size:8.5px;color:var(--gold2);text-decoration:underline">Voir le COT des banques ▸</div></div>';
   h+='</div>';
   /* Paires optimales */
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
