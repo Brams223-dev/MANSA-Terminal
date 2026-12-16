@@ -825,6 +825,70 @@ body{padding-top:22px;}
 .mva-compare-label{color:var(--dim);letter-spacing:.04em}
 .mva-compare-val{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 
+
+/* ═══ 13F — page « Radar des gros acteurs » ═══ */
+.f13-wrap{position:relative}
+.f13-hero{position:relative;overflow:hidden;border:1px solid var(--border3);border-radius:14px;padding:22px 22px 18px;margin-bottom:16px;background:linear-gradient(135deg,#0e0e22 0%,#0b0b18 55%,#12102a 100%)}
+.f13-hero::before{content:'';position:absolute;inset:-40% -20%;background:conic-gradient(from 0deg at 70% 40%,transparent 0 62%,rgba(200,160,60,.16) 74%,transparent 86%);animation:f13Sweep 9s linear infinite;pointer-events:none}
+.f13-hero>*{position:relative}
+@keyframes f13Sweep{to{transform:rotate(360deg)}}
+.f13-kick{font-size:8px;letter-spacing:.22em;color:var(--gold);margin-bottom:6px}
+.f13-h1{font-family:var(--fd);font-weight:800;font-size:24px;line-height:1.15;color:#fff;margin:0 0 8px}
+.f13-h1 b{color:var(--gold2);font-weight:800}
+.f13-lead{font-size:10px;line-height:1.8;color:var(--dim);max-width:640px}
+.f13-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.f13-stat{flex:1 1 140px;background:rgba(255,255,255,.035);border:1px solid var(--border2);border-radius:10px;padding:10px 12px}
+.f13-stat .n{font-family:var(--fd);font-weight:800;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.f13-stat .l{font-size:8px;letter-spacing:.1em;color:var(--dim);margin-top:2px}
+.f13-note{margin-top:14px;font-size:8.5px;line-height:1.8;color:var(--dim);padding:8px 10px;border-left:2px solid var(--gold);background:rgba(200,160,60,.05);border-radius:0 6px 6px 0}
+.f13-note b{color:var(--text)}
+.f13-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.f13-chip{cursor:pointer;font-size:9.5px;padding:7px 12px;border-radius:999px;border:1px solid var(--border3);background:var(--s1);color:var(--dim);transition:all .18s}
+.f13-chip:hover{color:var(--text);border-color:var(--gold)}
+.f13-chip.on{background:var(--gold);color:#120e00;border-color:var(--gold);font-weight:700;box-shadow:var(--glow-gold)}
+.f13-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.f13-card{position:relative;cursor:pointer;background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:14px;transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+.f13-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,var(--gold));opacity:.8}
+.f13-card:hover{transform:translateY(-3px);border-color:var(--ac,var(--gold));box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.f13-in{animation:f13Rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes f13Rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.f13-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.f13-av{flex:0 0 38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:13px;color:var(--ac,var(--gold));background:color-mix(in srgb,var(--ac,var(--gold)) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac,var(--gold)) 40%,transparent)}
+.f13-nm{font-family:var(--fd);font-weight:700;font-size:12px;color:#fff;line-height:1.2}
+.f13-sub{font-size:8px;color:var(--dim);margin-top:2px}
+.f13-val{font-family:var(--fd);font-weight:800;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.f13-val small{font-family:var(--fm);font-weight:400;font-size:8px;color:var(--dim);margin-left:4px}
+.f13-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--s3);margin:10px 0 4px}
+.f13-bar i{display:block;height:100%;transform-origin:left;animation:f13Fill .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
+@keyframes f13Fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.f13-bar .b{background:var(--green)}.f13-bar .z{background:#3a3a52}.f13-bar .s{background:var(--red)}
+.f13-bias{display:flex;justify-content:space-between;font-size:8.5px;color:var(--dim)}
+.f13-bias b.b{color:var(--green)}.f13-bias b.s{color:var(--red)}
+.f13-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.f13-tag{font-size:8px;padding:3px 7px;border-radius:5px;background:var(--s3);color:var(--text)}
+.f13-tag.up{color:var(--green)}.f13-tag.dn{color:var(--red)}
+.f13-sk{height:120px;border-radius:12px;border:1px solid var(--border2);background:linear-gradient(100deg,var(--s1) 30%,#1a1a30 50%,var(--s1) 70%);background-size:300% 100%;animation:f13Shim 1.4s linear infinite;padding:14px;font-size:9px;color:var(--dim)}
+@keyframes f13Shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.f13-radar{background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:14px;margin-bottom:16px}
+.f13-radar h3{font-family:var(--fd);font-size:12px;color:#fff;margin:0 0 2px}
+.f13-radar p{font-size:8.5px;color:var(--dim);margin:0 0 12px}
+.f13-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.f13-row{display:grid;grid-template-columns:130px 1fr 28px;align-items:center;gap:8px;font-size:9px;margin-bottom:6px;color:var(--text)}
+.f13-row .t{height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
+.f13-row .t i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:f13Fill .8s cubic-bezier(.2,.7,.2,1) both}
+.f13-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f13-ov{position:fixed;inset:0;background:rgba(3,3,10,.66);backdrop-filter:blur(3px);z-index:900;animation:f13Fade .2s both}
+@keyframes f13Fade{from{opacity:0}to{opacity:1}}
+.f13-dr{position:fixed;top:0;right:0;bottom:0;width:min(540px,100%);background:#0a0a16;border-left:1px solid var(--border3);z-index:901;overflow:auto;padding:20px;animation:f13Slide .32s cubic-bezier(.2,.8,.2,1) both;box-shadow:-20px 0 50px rgba(0,0,0,.5)}
+@keyframes f13Slide{from{transform:translateX(100%)}to{transform:none}}
+.f13-x{position:absolute;top:12px;right:14px;cursor:pointer;font-size:18px;color:var(--dim);background:none;border:0}
+.f13-x:hover{color:#fff}
+.f13-tb{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}
+.f13-tb th{color:var(--dim);text-align:left;font-weight:400;padding:4px 0;font-size:8px;letter-spacing:.08em}
+.f13-tb td{padding:6px 0;border-top:1px solid var(--border2)}
+.f13-pill{display:inline-block;padding:2px 7px;border-radius:5px;font-size:8px;font-weight:700}
+.f13-pill.b{background:rgba(0,200,120,.14);color:var(--green)}.f13-pill.s{background:rgba(224,82,82,.14);color:var(--red)}.f13-pill.z{background:var(--s3);color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.f13-hero::before,.f13-in,.f13-bar i,.f13-row .t i,.f13-sk,.f13-dr,.f13-ov{animation:none!important}}
 </style>
 </head>
 <body>
@@ -8385,7 +8449,7 @@ function showSMTab(tab){
   if(tab==='dmx')   el.innerHTML=renderSM_DMX();
   if(tab==='cot')   el.innerHTML=renderSM_COT();
   if(tab==='banks') el.innerHTML=renderSM_Banks();
-  if(tab==='f13')   el.innerHTML=renderSM_13F();
+  if(tab==='f13'){el.innerHTML=renderSM_13F();f13Post();}
   if(tab==='dark')  el.innerHTML=renderSM_Dark();
   if(tab==='cb')    el.innerHTML=renderSM_CB();
   if(tab==='whale') el.innerHTML=renderSM_Whale();
@@ -8583,16 +8647,16 @@ function renderSM_Banks(){
   return h;
 }
 
-/* ═══ INSTITUTIONS 13F (SEC EDGAR) — vrais noms, données trimestrielles ═══ */
+/* ═══ INSTITUTIONS 13F (SEC EDGAR) — page « Radar des gros acteurs » ═══ */
 var F13_GROUPS=[
- ['🏦 Banques américaines',[['JPMorgan Chase','19617'],['Goldman Sachs','886982'],['Morgan Stanley','895421'],['Citigroup','831001'],['Bank of America','70858'],['Wells Fargo','72971'],['State Street','93751']]],
- ['🌍 Banques internationales',[['UBS (Suisse)','1610520'],['Barclays (UK)','312069'],['Deutsche Bank (Allemagne)','948046']]],
- ['🦈 Hedge funds',[['Citadel','1423053'],['Millennium','1273087'],['Point72','1603466'],['Bridgewater','1350694'],['Renaissance Technologies','1037389'],['D. E. Shaw','1009207'],['Two Sigma','1179392'],['AQR','1167557'],['Tiger Global','1167483'],['Coatue','1135730'],['Elliott','1791786'],['Third Point','1040273'],['Pershing Square (Ackman)','1336528']]],
- ['🧠 Grands traders et family offices',[['Soros Fund Mgmt','1029160'],['Duquesne (Druckenmiller)','1536411'],['Appaloosa (Tepper)','1656456'],['Paulson & Co','1035674'],['Carl Icahn','921669'],['Berkshire Hathaway (Buffett)','1067983']]],
- ['⚡ Market makers (gros volumes)',[['Jane Street','1595888'],['Susquehanna','1446194']]],
- ['🏛️ Gestionnaires et fonds souverains',[['BlackRock','2012383'],['Fidelity (FMR)','315066'],['Norges Bank (Norvège)','1374170']]]
+ ['Banques US','🏦','#4488ff',[['JPMorgan Chase','19617','🇺🇸'],['Goldman Sachs','886982','🇺🇸'],['Morgan Stanley','895421','🇺🇸'],['Citigroup','831001','🇺🇸'],['Bank of America','70858','🇺🇸'],['Wells Fargo','72971','🇺🇸'],['State Street','93751','🇺🇸']]],
+ ['Banques internationales','🌍','#00cccc',[['UBS','1610520','🇨🇭'],['Barclays','312069','🇬🇧'],['Deutsche Bank','948046','🇩🇪']]],
+ ['Hedge funds','🦈','#9966ff',[['Citadel','1423053','🇺🇸'],['Millennium','1273087','🇺🇸'],['Point72','1603466','🇺🇸'],['Bridgewater','1350694','🇺🇸'],['Renaissance Tech.','1037389','🇺🇸'],['D. E. Shaw','1009207','🇺🇸'],['Two Sigma','1179392','🇺🇸'],['AQR','1167557','🇺🇸'],['Tiger Global','1167483','🇺🇸'],['Coatue','1135730','🇺🇸'],['Elliott','1791786','🇺🇸'],['Third Point','1040273','🇺🇸'],['Pershing Square','1336528','🇺🇸']]],
+ ['Grands traders','🧠','#e8c060',[['Soros','1029160','🇺🇸'],['Druckenmiller','1536411','🇺🇸'],['Tepper (Appaloosa)','1656456','🇺🇸'],['Paulson','1035674','🇺🇸'],['Carl Icahn','921669','🇺🇸'],['Buffett (Berkshire)','1067983','🇺🇸']]],
+ ['Market makers','⚡','#ff8844',[['Jane Street','1595888','🇺🇸'],['Susquehanna','1446194','🇺🇸']]],
+ ['Gestionnaires et souverains','🏛️','#00c878',[['BlackRock','2012383','🇺🇸'],['Fidelity (FMR)','315066','🇺🇸'],['Norges Bank','1374170','🇳🇴']]]
 ];
-var F13={data:{},err:{},busy:{},open:{}};
+var F13={data:{},err:{},busy:{},queued:{},cat:0,sel:null,seen:{},shown:{}};
 function f13Money(v){if(v>=1e9)return (v/1e9).toFixed(1)+' Md$';if(v>=1e6)return (v/1e6).toFixed(0)+' M$';return Math.round(v/1e3)+' k$';}
 function f13Date(d){if(!d)return '—';var a=d.split('-');return a[2]+'/'+a[1]+'/'+a[0];}
 function f13Load(cik){
@@ -8601,68 +8665,121 @@ function f13Load(cik){
   fetch('/api/inst13f?cik='+cik).then(function(r){return r.json();}).then(function(j){
     if(j&&j.ok){F13.data[cik]=j;delete F13.err[cik];}else{F13.err[cik]=(j&&j.error)||'erreur';}
   }).catch(function(e){F13.err[cik]=String(e&&e.message||e);})
-  .then(function(){delete F13.busy[cik];try{if(SM_TAB==='f13'&&document.getElementById('sm-tab-content'))showSMTab('f13');}catch(e){}});
+  .then(function(){delete F13.busy[cik];try{if(SM_TAB==='f13'&&document.getElementById('sm-tab-content')&&!F13.sel)showSMTab('f13');}catch(e){}});
 }
-function f13Retry(cik){delete F13.err[cik];delete F13.data[cik];f13Load(cik);showSMTab('f13');}
-function f13Toggle(gi,el){
-  F13.open[gi]=el.open;
-  if(el.open){F13_GROUPS[gi][1].forEach(function(x,k){setTimeout(function(){f13Load(x[1]);},k*350);});}
+function f13Retry(cik){delete F13.err[cik];delete F13.data[cik];delete F13.queued[cik];f13Load(cik);showSMTab('f13');}
+function f13Members(){var o=[];F13_GROUPS.forEach(function(g,gi){if(F13.cat===-1||F13.cat===gi)g[3].forEach(function(x){o.push({n:x[0],c:x[1],f:x[2],gi:gi});});});return o;}
+function f13Ensure(){f13Members().forEach(function(m,k){if(F13.queued[m.c])return;F13.queued[m.c]=1;setTimeout(function(){f13Load(m.c);},k*300);});}
+function f13Cat(i){F13.cat=i;F13.sel=null;showSMTab('f13');}
+function f13Open(cik){F13.sel=cik;showSMTab('f13');}
+function f13Close(){F13.sel=null;showSMTab('f13');}
+function f13Bias(d){
+  var b=0,z=0,s=0;
+  d.top.forEach(function(r){if(r.move==='ACHAT'||r.move==='NOUVEAU')b+=r.value;else if(r.move==='VENTE')s+=r.value;else z+=r.value;});
+  var t=b+z+s||1;return {b:b/t*100,z:z/t*100,s:s/t*100};
 }
 function f13Stocks(){
   var m={};
-  F13_GROUPS.forEach(function(g){g[1].forEach(function(x){var d=F13.data[x[1]];if(!d)return;
+  F13_GROUPS.forEach(function(g){g[3].forEach(function(x){var d=F13.data[x[1]];if(!d)return;
     d.top.forEach(function(r){var n=r.name.split(' · ')[0];if(/ETF|TR$|TRUST|ISHARES|SPDR|INVESCO|VANGUARD/i.test(n))return;
-      var o=m[n]||(m[n]={buy:0,sell:0,who:[]});
-      if(r.move==='ACHAT'||r.move==='NOUVEAU'){o.buy++;o.who.push(d.institution.replace(/,? (LLC|L\.P\.|LP|INC|CORP).*$/i,''));}else if(r.move==='VENTE')o.sell++;});});});
-  return Object.keys(m).map(function(k){return {n:k,b:m[k].buy,s:m[k].sell,w:m[k].who};}).filter(function(o){return o.b+o.s>0;});
+      var o=m[n]||(m[n]={buy:0,sell:0});
+      if(r.move==='ACHAT'||r.move==='NOUVEAU')o.buy++;else if(r.move==='VENTE')o.sell++;});});});
+  return Object.keys(m).map(function(k){return {n:k,b:m[k].buy,s:m[k].sell};});
+}
+function f13Row(o,v,col,i){
+  return '<div class="f13-row"><span class="nm" title="'+o.n+'">'+o.n+'</span><span class="t"><i style="width:'+Math.min(100,v*34)+'%;background:'+col+';animation-delay:'+(i*70)+'ms"></i></span><b style="color:'+col+'">'+v+'</b></div>';
 }
 function renderSM_13F(){
-  var h='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏛️ GROS ACTEURS DU MARCHÉ — NOMS RÉELS <span style="font-size:8px;color:var(--dim)">[Source : SEC EDGAR, formulaire 13F · 100 % réel]</span></div>';
-  h+='<div style="font-size:9px;color:var(--dim);line-height:1.8">Banques américaines et internationales, hedge funds, grands traders, market makers et gestionnaires. Pour chacun : ses <strong style="color:var(--text)">actions et ETF</strong>, et s\'il a <strong style="color:var(--text)">acheté ou vendu</strong> depuis le trimestre précédent. Ouvre une catégorie pour charger ses données.</div>';
-  h+='<div style="font-size:8.5px;color:var(--dim);line-height:1.8;margin-top:8px;padding:8px 10px;background:var(--s2);border-radius:6px">⏱ <strong style="color:var(--text)">Délai légal :</strong> dépôt jusqu\'à 45 jours après la fin du trimestre. La photo date du <strong>dernier jour du trimestre</strong> (« Position au »), publiée à la <strong>date de dépôt</strong>. Pas de temps réel, pas de forex au comptant. Seuls ceux qui gèrent des titres américains déposent un 13F : les fonds qui n\'en déposent pas (ex. beaucoup de fonds asiatiques ou privés) n\'apparaissent pas.</div></div>';
+  f13Ensure();
+  var all=[];F13_GROUPS.forEach(function(g){g[3].forEach(function(x){all.push(x[1]);});});
+  var loaded=all.filter(function(c){return F13.data[c];});
+  var totalV=0,bV=0,sV=0,lastF='';
+  loaded.forEach(function(c){var d=F13.data[c];totalV+=d.totalValue;var bi=f13Bias(d);bV+=bi.b;sV+=bi.s;if(d.filed>lastF)lastF=d.filed;});
+  var bShare=(bV+sV)?Math.round(bV/(bV+sV)*100):0;
+  var h='<div class="f13-wrap">';
+  h+='<div class="f13-hero"><div class="f13-kick">SEC EDGAR · FORMULAIRE 13F · 100 % RÉEL</div>'
+    +'<h2 class="f13-h1">Radar des <b>gros acteurs</b><br>du marché</h2>'
+    +'<div class="f13-lead">Banques américaines et internationales, hedge funds, grands traders, market makers et fonds souverains. Leurs vraies positions en <strong style="color:var(--text)">actions, ETF, or et obligations</strong>, avec ce qu\'ils ont acheté ou vendu depuis le trimestre précédent.</div>'
+    +'<div class="f13-stats">'
+    +'<div class="f13-stat"><div class="n"><span class="f13-cnt" data-k="a" data-v="'+loaded.length+'" data-f="int">0</span><span style="font-size:12px;color:var(--dim)"> / '+all.length+'</span></div><div class="l">ACTEURS CHARGÉS</div></div>'
+    +'<div class="f13-stat"><div class="n"><span class="f13-cnt" data-k="v" data-v="'+totalV+'" data-f="money">0</span></div><div class="l">PORTEFEUILLES SUIVIS</div></div>'
+    +'<div class="f13-stat"><div class="n" style="color:'+(bShare>=50?'var(--green)':'var(--red)')+'"><span class="f13-cnt" data-k="p" data-v="'+bShare+'" data-f="pct">0</span></div><div class="l">PART D\'ACHATS (TOP 10)</div></div>'
+    +'<div class="f13-stat"><div class="n" style="font-size:15px;padding-top:4px">'+(lastF?f13Date(lastF):'—')+'</div><div class="l">DERNIER DÉPÔT</div></div>'
+    +'</div>'
+    +'<div class="f13-note"><b>Délai légal :</b> dépôt jusqu\'à 45 jours après la fin du trimestre. Chaque fiche indique la <b>date de position</b> (dernier jour du trimestre) et la <b>date de dépôt</b>. Pas de temps réel, pas de forex au comptant. Les fonds qui ne gèrent pas de titres américains n\'y figurent pas.</div></div>';
+  h+='<div class="f13-chips"><div class="f13-chip'+(F13.cat===-1?' on':'')+'" onclick="f13Cat(-1)">Tous ('+all.length+')</div>';
+  F13_GROUPS.forEach(function(g,gi){h+='<div class="f13-chip'+(F13.cat===gi?' on':'')+'" onclick="f13Cat('+gi+')">'+g[1]+' '+g[0]+' ('+g[3].length+')</div>';});
+  h+='</div>';
   var st=f13Stocks();
   if(st.length){
-    var buy=st.filter(function(o){return o.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,8);
-    var sell=st.filter(function(o){return o.s>0;}).sort(function(a,b){return b.s-a.s;}).slice(0,8);
-    h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:12px;margin-bottom:14px"><div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:6px">📈 ACTIONS — ce que les gros achètent ou vendent <span style="font-size:8px;color:var(--dim)">(parmi les acteurs chargés, sur leurs 10 plus grosses positions)</span></div><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:8.5px">';
-    h+='<div style="flex:1;min-width:200px"><div style="color:var(--green,#2c8);margin-bottom:3px">Achetées par le plus d\'acteurs</div>'+(buy.map(function(o){return '<div><strong style="color:var(--text)">'+o.n+'</strong> — '+o.b+' acteur'+(o.b>1?'s':'')+' <span style="color:var(--dim)">('+o.w.slice(0,3).join(', ')+(o.w.length>3?'…':'')+')</span></div>';}).join('')||'<div style="color:var(--dim)">—</div>')+'</div>';
-    h+='<div style="flex:1;min-width:200px"><div style="color:var(--red,#e05);margin-bottom:3px">Vendues par le plus d\'acteurs</div>'+(sell.map(function(o){return '<div><strong style="color:var(--text)">'+o.n+'</strong> — '+o.s+' acteur'+(o.s>1?'s':'')+'</div>';}).join('')||'<div style="color:var(--dim)">—</div>')+'</div></div></div>';
+    var buy=st.filter(function(o){return o.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,6);
+    var sell=st.filter(function(o){return o.s>0;}).sort(function(a,b){return b.s-a.s;}).slice(0,6);
+    h+='<div class="f13-radar"><h3>📈 Radar des actions</h3><p>Combien d\'acteurs chargés ont acheté ou vendu chaque action (sur leurs 10 plus grosses positions).</p><div class="f13-cols"><div><div style="font-size:8.5px;color:var(--green);margin-bottom:8px;letter-spacing:.1em">LES PLUS ACHETÉES</div>'
+      +(buy.map(function(o,i){return f13Row(o,o.b,'var(--green)',i);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')
+      +'</div><div><div style="font-size:8.5px;color:var(--red);margin-bottom:8px;letter-spacing:.1em">LES PLUS VENDUES</div>'
+      +(sell.map(function(o,i){return f13Row(o,o.s,'var(--red)',i);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')+'</div></div></div>';
   }
-  F13_GROUPS.forEach(function(g,gi){
-    h+='<details '+(F13.open[gi]?'open ':'')+'ontoggle="f13Toggle('+gi+',this)" style="margin-bottom:10px"><summary style="cursor:pointer;font-family:var(--fd);font-size:11px;color:var(--text);padding:8px 10px;background:var(--s1);border:1px solid var(--border2);border-radius:8px">'+g[0]+' <span style="font-size:8.5px;color:var(--dim)">('+g[1].length+')</span></summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">';
-    g[1].forEach(function(x){
-      var cik=x[1],d=F13.data[cik],e=F13.err[cik];
-      h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:12px">';
-      if(!d){
-        h+='<div style="font-family:var(--fd);font-size:10px;color:var(--text)">'+x[0]+'</div>';
-        h+=e?'<div style="font-size:9px;color:var(--red,#e05)">Source indisponible : '+e+' <a href="#" onclick="f13Retry(\''+cik+'\');return false" style="color:var(--gold2)">↻ réessayer</a></div>':'<div style="font-size:9px;color:var(--dim)">Chargement depuis la SEC…</div>';
-        h+='</div>';return;
-      }
-      h+='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px"><div style="font-family:var(--fd);font-size:11px;color:var(--text)">'+d.institution+'</div>'
-        +'<div style="font-size:8.5px;color:var(--dim)">Position au <strong style="color:var(--text)">'+f13Date(d.period)+'</strong> · déposé le <strong style="color:var(--text)">'+f13Date(d.filed)+'</strong> · portefeuille '+f13Money(d.totalValue)+' · '+d.nbPositions+' lignes</div></div>';
-      if(d.targets&&d.targets.length){
-        h+='<div style="font-size:8.5px;color:var(--gold2);margin-bottom:4px">Marchés (ETF) :</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">';
-        d.targets.forEach(function(t){
-          var c=t.pct==null?'var(--dim)':(t.pct>1?'var(--green,#2c8)':(t.pct<-1?'var(--red,#e05)':'var(--dim)'));
-          var tx=t.pct==null?'non comparable':(t.pct>1?'ACHAT +':(t.pct<-1?'VENTE ':'STABLE '))+t.pct+' %';
-          h+='<div style="background:var(--s2);border-radius:6px;padding:5px 8px;font-size:8.5px"><strong style="color:var(--text)">'+t.label+'</strong> '+f13Money(t.value)+' <span style="color:'+c+'">'+tx+'</span></div>';
-        });
-        h+='</div>';
-      }
-      h+='<details><summary style="cursor:pointer;font-size:9px;color:var(--gold2)">10 plus grosses positions (actions, ETF) et mouvements</summary><table style="width:100%;border-collapse:collapse;font-size:8.5px;margin-top:6px"><tr style="color:var(--dim);text-align:left"><th>Titre</th><th>Valeur</th><th>Mouvement vs trimestre précédent</th></tr>';
-      d.top.forEach(function(r){
-        var c=r.move==='ACHAT'||r.move==='NOUVEAU'?'var(--green,#2c8)':(r.move==='VENTE'?'var(--red,#e05)':'var(--dim)');
-        h+='<tr style="border-top:1px solid var(--border2)"><td style="padding:3px 0;color:var(--text)">'+r.name+'</td><td>'+f13Money(r.value)+'</td><td style="color:'+c+'">'+(r.move||'—')+(r.pct!=null&&r.move!=='STABLE'?' '+(r.pct>0?'+':'')+r.pct+' %':'')+'</td></tr>';
-      });
-      h+='</table>';
-      if(d.exits&&d.exits.length)h+='<div style="font-size:8.5px;color:var(--dim);margin-top:6px">Sorties du portefeuille : '+d.exits.map(function(q){return q.name+' ('+f13Money(q.value)+')';}).join(' · ')+'</div>';
-      h+='</details></div>';
-    });
-    h+='</div></details>';
+  h+='<div class="f13-grid">';
+  var idx=0;
+  f13Members().forEach(function(m){
+    var d=F13.data[m.c],e=F13.err[m.c],col=F13_GROUPS[m.gi][2],ini=m.n.replace(/[^A-Za-zÀ-ÿ ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();
+    if(!d){
+      if(e)h+='<div class="f13-card" style="--ac:'+col+'"><div class="f13-top"><div class="f13-av">'+ini+'</div><div><div class="f13-nm">'+m.n+' '+m.f+'</div><div class="f13-sub" style="color:var(--red)">Source indisponible : '+e+'</div></div></div><div class="f13-sub" style="margin-top:6px"><a href="#" onclick="f13Retry(\''+m.c+'\');return false" style="color:var(--gold2)">↻ réessayer</a></div></div>';
+      else h+='<div class="f13-sk">'+m.n+' '+m.f+'<br><span style="font-size:8px">Lecture du dépôt SEC…</span></div>';
+      return;
+    }
+    var firstSeen=!F13.seen[m.c];if(firstSeen)F13.seen[m.c]=Date.now();
+    var el=Date.now()-F13.seen[m.c],first=el<1500,bi=f13Bias(d),dl=firstSeen?(idx++)*55:-el;
+    var lab=bi.b>bi.s*1.2?'<b class="b">▲ Acheteur</b>':(bi.s>bi.b*1.2?'<b class="s">▼ Vendeur</b>':'<b>● Neutre</b>');
+    h+='<div class="f13-card'+(first?' f13-in':'')+'" style="--ac:'+col+';--d:'+dl+'ms" onclick="f13Open(\''+m.c+'\')">'
+      +'<div class="f13-top"><div class="f13-av">'+ini+'</div><div><div class="f13-nm">'+m.n+' '+m.f+'</div><div class="f13-sub">Position au '+f13Date(d.period)+' · déposé le '+f13Date(d.filed)+'</div></div></div>'
+      +'<div class="f13-val"><span class="f13-cnt" data-k="'+m.c+'" data-v="'+d.totalValue+'" data-f="money">'+f13Money(d.totalValue)+'</span><small>portefeuille · '+d.nbPositions+' lignes</small></div>'
+      +'<div class="f13-bar"><i class="b" style="width:'+bi.b+'%"></i><i class="z" style="width:'+bi.z+'%"></i><i class="s" style="width:'+bi.s+'%"></i></div>'
+      +'<div class="f13-bias"><span>Mouvements du top 10</span>'+lab+'</div>';
+    if(d.targets&&d.targets.length){
+      h+='<div class="f13-tags">';
+      d.targets.slice(0,4).forEach(function(t){var c=t.pct==null?'':(t.pct>1?' up':(t.pct<-1?' dn':''));h+='<span class="f13-tag'+c+'">'+t.label+(t.pct==null?'':(t.pct>1?' ▲':(t.pct<-1?' ▼':' ='))+Math.abs(t.pct)+'%')+'</span>';});
+      h+='</div>';
+    }
+    h+='</div>';
   });
+  h+='</div>';
+  if(F13.sel&&F13.data[F13.sel]){
+    var d=F13.data[F13.sel],gname='',colr='var(--gold)';
+    F13_GROUPS.forEach(function(g){g[3].forEach(function(x){if(x[1]===F13.sel){gname=g[0];colr=g[2];}});});
+    h+='<div class="f13-ov" onclick="f13Close()"></div><div class="f13-dr" style="--ac:'+colr+'"><button class="f13-x" onclick="f13Close()">✕</button>'
+      +'<div class="f13-kick">'+gname.toUpperCase()+'</div><h2 class="f13-h1" style="font-size:20px">'+d.institution+'</h2>'
+      +'<div class="f13-sub" style="font-size:9px;line-height:1.9">Position au <b style="color:var(--text)">'+f13Date(d.period)+'</b> · déposé le <b style="color:var(--text)">'+f13Date(d.filed)+'</b><br>Portefeuille <b style="color:var(--text)">'+f13Money(d.totalValue)+'</b> · '+d.nbPositions+' lignes · comparé au '+f13Date(d.prevPeriod)+'</div>';
+    if(d.targets&&d.targets.length){
+      h+='<div style="font-size:8.5px;color:var(--gold2);margin:14px 0 6px;letter-spacing:.1em">MARCHÉS (ETF)</div><div class="f13-tags">';
+      d.targets.forEach(function(t){var c=t.pct==null?'':(t.pct>1?' up':(t.pct<-1?' dn':''));h+='<span class="f13-tag'+c+'" style="font-size:9px;padding:5px 9px"><b>'+t.label+'</b> '+f13Money(t.value)+' '+(t.pct==null?'':(t.pct>1?'▲ +':(t.pct<-1?'▼ ':'= '))+t.pct+' %')+'</span>';});
+      h+='</div>';
+    }
+    h+='<div style="font-size:8.5px;color:var(--gold2);margin:16px 0 0;letter-spacing:.1em">10 PLUS GROSSES POSITIONS</div><table class="f13-tb"><tr><th>TITRE</th><th>VALEUR</th><th>MOUVEMENT</th></tr>';
+    d.top.forEach(function(r){
+      var k=r.move==='ACHAT'||r.move==='NOUVEAU'?'b':(r.move==='VENTE'?'s':'z');
+      h+='<tr><td style="color:var(--text)">'+r.name+'</td><td>'+f13Money(r.value)+'</td><td><span class="f13-pill '+k+'">'+(r.move||'—')+(r.pct!=null&&r.move!=='STABLE'?' '+(r.pct>0?'+':'')+r.pct+'%':'')+'</span></td></tr>';
+    });
+    h+='</table>';
+    if(d.exits&&d.exits.length)h+='<div style="font-size:8.5px;color:var(--gold2);margin:16px 0 6px;letter-spacing:.1em">SORTIES DU PORTEFEUILLE</div><div class="f13-tags">'+d.exits.map(function(q){return '<span class="f13-tag dn">'+q.name+' · '+f13Money(q.value)+'</span>';}).join('')+'</div>';
+    h+='</div>';
+  }
+  h+='</div>';
   return h;
 }
+function f13Post(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.f13-cnt').forEach(function(el){
+    var k=el.getAttribute('data-k'),to=Number(el.getAttribute('data-v')),f=el.getAttribute('data-f'),from=F13.shown[k]||0;
+    function fmt(v){return f==='money'?f13Money(v):(f==='pct'?Math.round(v)+' %':String(Math.round(v)));}
+    F13.shown[k]=to;
+    if(reduce||from===to){el.textContent=fmt(to);return;}
+    var t0=null;
+    function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  });
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof F13!=='undefined'&&F13.sel){try{f13Close();}catch(x){}}});
 function renderSM_Dark(){
   var h='';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
