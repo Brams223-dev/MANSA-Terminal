@@ -8491,53 +8491,92 @@ function renderSM_COT(){
   return h;
 }
 
+var BANKS_FLOW={state:'idle',data:null,err:''};
+function loadBanksFlow(){
+  if(BANKS_FLOW.state==='loading')return;
+  BANKS_FLOW.state='loading';
+  fetch('/api/banks-flow').then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!j.data)throw new Error((j&&j.error)||'Réponse vide');
+    BANKS_FLOW.data=j.data;BANKS_FLOW.state='ok';
+  }).catch(function(e){BANKS_FLOW.state='err';BANKS_FLOW.err=String(e.message||e);})
+  .then(function(){try{if(SM_TAB==='banks'&&document.getElementById('sm-tab-content'))showSMTab('banks');}catch(e){}});
+}
+/* Publication CFTC : vendredi 15h30 heure de New York, affichée en heure de Paris */
+function cftcPublish(dateStr){
+  try{
+    var y=+dateStr.slice(0,4),m=+dateStr.slice(5,7)-1,d=+dateStr.slice(8,10),off=[5,4],t=null;
+    for(var i=0;i<off.length;i++){
+      var c=new Date(Date.UTC(y,m,d+3,15+off[i],30));
+      var hh=+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',hour12:false}).format(c)%24;
+      if(hh===15){t=c;break;}
+    }
+    if(!t)t=new Date(Date.UTC(y,m,d+3,20,30));
+    return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}).format(t).replace(':','h');
+  }catch(e){return '—';}
+}
+function fmtDay(dateStr){
+  try{var d=new Date(dateStr.slice(0,10)+'T12:00:00Z');return new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long'}).format(d);}catch(e){return dateStr;}
+}
+function fmtN(n){var a=Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (n<0?'-':'+')+a;}
 function renderSM_Banks(){
   var h='';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏦 POSITIONS DES GRANDES BANQUES <span style="font-size:8px;color:var(--dim)">[Source: desks OTC · Estimations agrégées]</span></div>';
-  h+='<div style="font-size:9px;color:var(--dim);margin-bottom:4px;line-height:1.7">Les desks Forex des grandes banques représentent <strong style="color:var(--text)">~75% du volume mondial</strong>. Suivre leur biais = suivre le flux institutionnel dominant.</div>';
-  h+='<div style="font-size:9px;line-height:1.7;color:var(--gold);background:rgba(200,160,60,.08);border:1px solid rgba(200,160,60,.3);border-radius:6px;padding:8px 10px;margin-top:8px">⚠ Les lignes par banque (taille, depuis, objectif, SL, confiance) sont des données de démonstration : aucune source publique ne dit quand une banque précise entre ou sort. La colonne <strong>Sortie ?</strong> est, elle, réelle : elle compare la variation hebdomadaire des positions des gros fonds (rapport CFTC'+(COT_REAL.date?' du '+COT_REAL.date:'')+') au sens de la position. ▲ = ils renforcent, ▼ = ils allègent. Ce sont les fonds en général, pas la banque nommée.</div>';
+  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏦 POSITIONS RÉELLES DES BANQUES — CFTC « Dealers » <span style="font-size:8px;color:var(--dim)">[Source : CFTC, Traders in Financial Futures · 100 % réel]</span></div>';
+  h+='<div style="font-size:9px;color:var(--dim);line-height:1.8">Dans le rapport officiel de la CFTC, la catégorie <strong style="color:var(--text)">« Dealers »</strong> regroupe les <strong style="color:var(--text)">desks des grandes banques</strong> (celles qui font le marché des devises). Les données sont réelles, mais agrégées : <strong style="color:var(--text)">aucune source publique ne donne le nom de la banque ni l\'heure exacte de son entrée</strong>. Ce que tu vois : le sens et la taille de leur position, la semaine où elle a bougé, et le moment où l\'information est publiée.</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);line-height:1.8;margin-top:8px;padding:8px 10px;background:var(--s2);border-radius:6px">🕒 <strong style="color:var(--text)">Calendrier du rapport :</strong> positions mesurées le <strong>mardi</strong> à la clôture, publiées le <strong>vendredi à 15h30 (New York) = 21h30 à Paris</strong> (décalé d\'un jour après un jour férié américain). Un mouvement a donc eu lieu entre le mercredi précédent et le mardi mesuré : la date exacte et l\'heure d\'une entrée ne sont pas connues.</div>';
   h+='</div>';
+  if(BANKS_FLOW.state==='idle'){loadBanksFlow();}
+  if(BANKS_FLOW.state==='idle'||BANKS_FLOW.state==='loading'){
+    return h+'<div style="font-size:10px;color:var(--dim);padding:14px">⏳ Chargement des positions CFTC…</div>';
+  }
+  if(BANKS_FLOW.state==='err'){
+    return h+'<div style="font-size:10px;color:var(--red);padding:14px;line-height:1.7">Données CFTC indisponibles pour le moment ('+BANKS_FLOW.err+'). Rien n\'est affiché plutôt que des chiffres inventés. <span style="cursor:pointer;color:var(--gold);text-decoration:underline" onclick="BANKS_FLOW.state=\'idle\';showSMTab(\'banks\')">Réessayer</span></div>';
+  }
+  var D=BANKS_FLOW.data,order=['EUR','GBP','JPY','CHF','CAD','AUD','NZD','USD'];
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;overflow:hidden;margin-bottom:14px">';
-  h+=tHead(['Banque','Paire','Position','Taille','Depuis','Objectif','SL','Confiance','Sortie ? (flux réel COT)']);
-  BANK_POSITIONS.forEach(function(b){
-    var isLong=b.pos==='LONG';
-    var fl=cotFlowFor(b.cur,b.pos),flHtml='<span style="color:var(--dim);font-size:8px">— pas de donnée</span>';
-    if(fl){flHtml=fl.d>0?'<span style="color:var(--green);font-weight:700">▲ Renforcent</span>':fl.d<0?'<span style="color:var(--orange);font-weight:700">▼ Allègent (sortie ?)</span>':'<span style="color:var(--dim)">= Stable</span>';}
+  h+=tHead(['Devise','Position nette banques','Sens','Variation semaine','Mouvement','Même sens depuis','Position au (mardi)','Publié le (heure de Paris)','Gros fonds (net)','Spéculatifs (net)']);
+  var lastDate='';
+  order.forEach(function(c){
+    var w=D[c];if(!w||!w.length)return;
+    var cur=w[0],prevNet=cur.dealerNet-cur.dealerChange;
+    lastDate=lastDate||cur.date;
+    var sens=cur.dealerNet>0?'<span style="color:var(--green);font-weight:700">LONG</span>':cur.dealerNet<0?'<span style="color:var(--red);font-weight:700">SHORT</span>':'—';
+    var mv;
+    if(prevNet*cur.dealerNet<0)mv='<span style="color:var(--gold);font-weight:700">⇄ Retournement ('+(prevNet>0?'long → short':'short → long')+')</span>';
+    else if(Math.abs(cur.dealerNet)>Math.abs(prevNet))mv='<span style="color:var(--green);font-weight:700">▲ Entrées (position augmentée)</span>';
+    else if(Math.abs(cur.dealerNet)<Math.abs(prevNet))mv='<span style="color:var(--orange);font-weight:700">▼ Sorties (position réduite)</span>';
+    else mv='<span style="color:var(--dim)">= Stable</span>';
+    var run=1;for(var i=1;i<w.length;i++){if(w[i].dealerNet*cur.dealerNet>0)run++;else break;}
+    var since=run>=w.length?'≥ '+run+' sem. (depuis le '+fmtDay(w[w.length-1].date)+' ou avant)':run+' sem. (depuis le '+fmtDay(w[run-1].date)+')';
     h+=tRow([
-      '<strong style="color:var(--text)">'+b.bank+'</strong>',
-      '<span style="color:var(--gold)">'+b.cur+'</span>',
-      '<span style="font-weight:700;color:'+b.col+'">'+b.pos+'</span>',
-      '<span style="color:var(--text)">'+b.size+'</span>',
-      '<span style="color:var(--dim)">'+b.since+'</span>',
-      '<span style="color:var(--green)">'+b.target+'</span>',
-      '<span style="color:var(--red)">'+b.sl+'</span>',
-      '<div style="display:flex;align-items:center;gap:5px">'
-      +'<div style="width:50px;height:8px;background:var(--s3);border-radius:2px;overflow:hidden">'
-      +'<div style="height:100%;width:'+b.conf+'%;background:'+(b.conf>=80?'var(--green)':b.conf>=60?'var(--gold)':'var(--orange)')+'"></div>'
-      +'</div>'
-      +'<span style="font-size:8px;color:var(--dim)">'+b.conf+'%</span>'
-      +'</div>',
-      flHtml,
+      '<strong style="color:var(--gold)">'+c+'</strong>',
+      '<span style="color:var(--text)">'+fmtN(cur.dealerNet)+' contrats</span>',
+      sens,
+      '<span style="color:'+(cur.dealerChange>=0?'var(--green)':'var(--red)')+'">'+fmtN(cur.dealerChange)+'</span>',
+      mv,
+      '<span style="color:var(--dim);font-size:8.5px">'+since+'</span>',
+      '<span style="color:var(--dim);font-size:8.5px">'+fmtDay(cur.date)+'</span>',
+      '<span style="color:var(--dim);font-size:8.5px">'+cftcPublish(cur.date)+'</span>',
+      '<span style="color:'+(cur.amNet>=0?'var(--green)':'var(--red)')+'">'+fmtN(cur.amNet)+'</span>',
+      '<span style="color:'+(cur.lmNet>=0?'var(--green)':'var(--red)')+'">'+fmtN(cur.lmNet)+'</span>',
     ]);
   });
   h+='</tbody></table></div>';
-  /* Consensus */
-  var longs=BANK_POSITIONS.filter(function(b){return b.pos==='LONG';}).length;
-  var shorts=BANK_POSITIONS.length-longs;
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">';
-  h+='<div style="background:rgba(0,200,120,.06);border:1px solid rgba(0,200,120,.2);border-radius:7px;padding:12px;text-align:center">'
-    +'<div style="font-family:var(--fd);font-size:22px;font-weight:800;color:var(--green)">'+longs+'</div>'
-    +'<div style="font-size:9px;color:var(--dim)">Positions LONG ouvertes</div>'
-    +'</div>';
-  h+='<div style="background:rgba(224,82,82,.06);border:1px solid rgba(224,82,82,.2);border-radius:7px;padding:12px;text-align:center">'
-    +'<div style="font-family:var(--fd);font-size:22px;font-weight:800;color:var(--red)">'+shorts+'</div>'
-    +'<div style="font-size:9px;color:var(--dim)">Positions SHORT ouvertes</div>'
-    +'</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);line-height:1.8;margin-bottom:14px;padding:10px 12px;background:rgba(200,160,60,.04);border:1px solid rgba(200,160,60,.12);border-radius:6px">';
+  h+='<strong style="color:var(--gold)">Comment lire :</strong> les banques (Dealers) sont souvent <strong>de l\'autre côté</strong> des fonds : quand les spéculatifs sont très acheteurs, les dealers sont vendeurs en face, et inversement. « Entrées / Sorties » compare leur position nette à celle de la semaine précédente. <strong>Position en contrats futures CME</strong> ; le dollar (USD) est mesuré avec le contrat Dollar Index. Dernier rapport : positions du '+(lastDate?fmtDay(lastDate):'—')+'.';
   h+='</div>';
-  h+='<div style="padding:10px 12px;background:rgba(200,160,60,.04);border:1px solid rgba(200,160,60,.12);border-radius:6px;font-size:8.5px;color:var(--dim);line-height:1.8">';
-  h+='<strong style="color:var(--gold)">🎯 Swing Pyramiding :</strong> Aligne ta direction avec les grandes banques. Si GS + JPM + Deutsche Bank sont tous LONG EUR/USD → confirme ton biais pour construire ta pyramide longue.';
-  h+='</div>';
+  /* Historique 8 semaines */
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin:4px 0 8px">📅 HISTORIQUE — 8 DERNIÈRES SEMAINES (jour par jour)</div>';
+  order.forEach(function(c){
+    var w=D[c];if(!w||!w.length)return;
+    h+='<details style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;margin-bottom:6px"><summary style="cursor:pointer;font-size:10px;font-weight:700;color:var(--gold)">'+c+' — banques '+(w[0].dealerNet>=0?'acheteuses':'vendeuses')+' ('+fmtN(w[0].dealerNet)+')</summary>';
+    h+='<div style="overflow:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:9.5px"><tr style="color:var(--dim);text-align:left"><th>Position au</th><th>Net banques</th><th>Variation</th><th>Mouvement</th><th>Publié le (Paris)</th></tr>';
+    w.forEach(function(x){
+      var pn=x.dealerNet-x.dealerChange,m=pn*x.dealerNet<0?'⇄ retournement':Math.abs(x.dealerNet)>Math.abs(pn)?'▲ entrées':Math.abs(x.dealerNet)<Math.abs(pn)?'▼ sorties':'= stable';
+      h+='<tr style="border-top:1px solid var(--border)"><td>'+fmtDay(x.date)+'</td><td>'+fmtN(x.dealerNet)+'</td><td style="color:'+(x.dealerChange>=0?'var(--green)':'var(--red)')+'">'+fmtN(x.dealerChange)+'</td><td>'+m+'</td><td style="color:var(--dim)">'+cftcPublish(x.date)+'</td></tr>';
+    });
+    h+='</table></div></details>';
+  });
   return h;
 }
 
@@ -13075,14 +13114,6 @@ function exportDailyPDF(){
   (window.CENTRAL_BANKS||[]).forEach(function(b){
     var cls=b.bias==='HAWKISH'?'bull':b.bias==='DOVISH'?'bear':'';
     html+='<tr><td>'+b.flag+' '+b.name+'</td><td>'+b.impact+'</td><td><strong>'+b.rate+'%</strong></td><td class="'+cls+'">'+b.bias+'</td><td>'+b.next+'</td></tr>';
-  });
-  html+='</tbody></table></div>';
-
-  html+='<div class="section"><div class="section-title">&#127970; SMART MONEY — POSITIONS BANQUES</div>';
-  html+='<table><thead><tr><th>Banque</th><th>Paire</th><th>Position</th><th>Taille</th><th>Confiance</th></tr></thead><tbody>';
-  (window.BANK_POSITIONS||[]).forEach(function(b){
-    var cls=b.pos==='LONG'?'bull':'bear';
-    html+='<tr><td>'+b.bank+'</td><td>'+b.cur+'</td><td class="'+cls+'">'+b.pos+'</td><td>'+b.size+'</td><td>'+b.conf+'%</td></tr>';
   });
   html+='</tbody></table></div>';
 
