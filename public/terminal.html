@@ -8362,6 +8362,7 @@ function renderSmartMoney(){
     +'<div class="pill on" onclick="showSMTab(\'dmx\')">📊 DMX Retail</div>'
     +'<div class="pill" onclick="showSMTab(\'cot\')">📋 COT CFTC</div>'
     +'<div class="pill" onclick="showSMTab(\'banks\')">🏦 Banques</div>'
+    +'<div class="pill" onclick="showSMTab(\'f13\')">🏛️ Institutions 13F</div>'
     +'<div class="pill" onclick="showSMTab(\'dark\')">🌑 '+gl('Dark Pool','Dark Pool')+'</div>'
     +'<div class="pill" onclick="showSMTab(\'cb\')">🏛️ Banques Centrales</div>'
     +'<div class="pill" onclick="showSMTab(\'whale\')">🐋 Whale Alerts</div>'
@@ -8377,13 +8378,14 @@ var SM_TAB='dmx';
 function showSMTab(tab){
   SM_TAB=tab;
   var pills=document.querySelectorAll('#sm-pills .pill');
-  var tabs=['dmx','cot','banks','dark','cb','whale'];
+  var tabs=['dmx','cot','banks','f13','dark','cb','whale','news','l2'];
   pills.forEach(function(p,i){p.classList.toggle('on',tabs[i]===tab);});
   var el=document.getElementById('sm-tab-content');
   if(!el)return;
   if(tab==='dmx')   el.innerHTML=renderSM_DMX();
   if(tab==='cot')   el.innerHTML=renderSM_COT();
   if(tab==='banks') el.innerHTML=renderSM_Banks();
+  if(tab==='f13')   el.innerHTML=renderSM_13F();
   if(tab==='dark')  el.innerHTML=renderSM_Dark();
   if(tab==='cb')    el.innerHTML=renderSM_CB();
   if(tab==='whale') el.innerHTML=renderSM_Whale();
@@ -8578,6 +8580,63 @@ function renderSM_Banks(){
     });
     h+='</table></div></details>';
   });
+  return h;
+}
+
+/* ═══ INSTITUTIONS 13F (SEC EDGAR) — vrais noms, données trimestrielles ═══ */
+var F13_LIST=[
+ ['BlackRock','2012383'],['Vanguard','102909'],['Goldman Sachs','886982'],['JPMorgan Chase','19617'],
+ ['Morgan Stanley','895421'],['Bridgewater','1350694'],['Citadel Advisors','1423053'],['Renaissance Tech.','1037389'],
+ ['Soros Fund Mgmt','1029160'],['Millennium Mgmt','1273087'],['Two Sigma','1179392'],['Berkshire Hathaway','1067983']
+];
+var F13={data:{},err:{},busy:{}};
+function f13Money(v){if(v>=1e9)return (v/1e9).toFixed(1)+' Md$';if(v>=1e6)return (v/1e6).toFixed(0)+' M$';return Math.round(v/1e3)+' k$';}
+function f13Date(d){if(!d)return '—';var a=d.split('-');return a[2]+'/'+a[1]+'/'+a[0];}
+function f13Load(cik){
+  if(F13.busy[cik]||F13.data[cik]||F13.err[cik])return;
+  F13.busy[cik]=1;
+  fetch('/api/inst13f?cik='+cik).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok){F13.data[cik]=j;delete F13.err[cik];}else{F13.err[cik]=(j&&j.error)||'erreur';}
+  }).catch(function(e){F13.err[cik]=String(e&&e.message||e);})
+  .then(function(){delete F13.busy[cik];try{if(SM_TAB==='f13'&&document.getElementById('sm-tab-content'))showSMTab('f13');}catch(e){}});
+}
+function f13Retry(cik){delete F13.err[cik];delete F13.data[cik];f13Load(cik);showSMTab('f13');}
+function renderSM_13F(){
+  var h='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
+  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏛️ GROS INSTITUTIONNELS — NOMS RÉELS <span style="font-size:8px;color:var(--dim)">[Source : SEC EDGAR, formulaire 13F · 100 % réel]</span></div>';
+  h+='<div style="font-size:9px;color:var(--dim);line-height:1.8">Chaque grande institution américaine doit déclarer à la SEC ce qu\'elle détient (actions, ETF dont l\'or et le dollar). Tu vois ici <strong style="color:var(--text)">leur nom, ce qu\'elles détiennent, et si elles ont acheté ou vendu depuis le trimestre précédent</strong>.</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);line-height:1.8;margin-top:8px;padding:8px 10px;background:var(--s2);border-radius:6px">⏱ <strong style="color:var(--text)">Délai légal :</strong> le dépôt arrive jusqu\'à 45 jours après la fin du trimestre. La photo date donc du <strong>dernier jour du trimestre</strong> (colonne « Position au »), publiée à la <strong>date de dépôt</strong> indiquée. Ce n\'est pas du temps réel, et le forex au comptant n\'y figure pas : on voit les actions, ETF, or et obligations.</div></div>';
+  F13_LIST.forEach(function(x){f13Load(x[1]);});
+  h+='<div style="display:flex;flex-direction:column;gap:10px">';
+  F13_LIST.forEach(function(x){
+    var cik=x[1],d=F13.data[cik],e=F13.err[cik];
+    h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:12px">';
+    if(!d){
+      h+='<div style="font-family:var(--fd);font-size:10px;color:var(--text)">'+x[0]+'</div>';
+      h+=e?'<div style="font-size:9px;color:var(--red,#e05)">Source indisponible : '+e+' <a href="#" onclick="f13Retry(\''+cik+'\');return false" style="color:var(--gold2)">↻ réessayer</a></div>':'<div style="font-size:9px;color:var(--dim)">Chargement depuis la SEC…</div>';
+      h+='</div>';return;
+    }
+    h+='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px"><div style="font-family:var(--fd);font-size:11px;color:var(--text)">'+d.institution+'</div>'
+      +'<div style="font-size:8.5px;color:var(--dim)">Position au <strong style="color:var(--text)">'+f13Date(d.period)+'</strong> · déposé le <strong style="color:var(--text)">'+f13Date(d.filed)+'</strong> · portefeuille '+f13Money(d.totalValue)+' · '+d.nbPositions+' lignes</div></div>';
+    if(d.targets&&d.targets.length){
+      h+='<div style="font-size:8.5px;color:var(--gold2);margin-bottom:4px">Marchés qui t\'intéressent (ETF) :</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">';
+      d.targets.forEach(function(t){
+        var c=t.pct==null?'var(--dim)':(t.pct>1?'var(--green,#2c8)':(t.pct<-1?'var(--red,#e05)':'var(--dim)'));
+        var tx=t.pct==null?'nouveau / non comparable':(t.pct>1?'ACHAT +':(t.pct<-1?'VENTE ':'STABLE ')+'')+(t.pct==null?'':t.pct+' %');
+        h+='<div style="background:var(--s2);border-radius:6px;padding:5px 8px;font-size:8.5px"><strong style="color:var(--text)">'+t.label+'</strong> '+f13Money(t.value)+' <span style="color:'+c+'">'+tx+'</span></div>';
+      });
+      h+='</div>';
+    }
+    h+='<details><summary style="cursor:pointer;font-size:9px;color:var(--gold2)">10 plus grosses positions et mouvements</summary><table style="width:100%;border-collapse:collapse;font-size:8.5px;margin-top:6px"><tr style="color:var(--dim);text-align:left"><th>Titre</th><th>Valeur</th><th>Mouvement vs trimestre précédent</th></tr>';
+    d.top.forEach(function(r){
+      var c=r.move==='ACHAT'||r.move==='NOUVEAU'?'var(--green,#2c8)':(r.move==='VENTE'?'var(--red,#e05)':'var(--dim)');
+      h+='<tr style="border-top:1px solid var(--border2)"><td style="padding:3px 0;color:var(--text)">'+r.name+'</td><td>'+f13Money(r.value)+'</td><td style="color:'+c+'">'+(r.move||'—')+(r.pct!=null&&r.move!=='STABLE'?' '+(r.pct>0?'+':'')+r.pct+' %':'')+'</td></tr>';
+    });
+    h+='</table>';
+    if(d.exits&&d.exits.length)h+='<div style="font-size:8.5px;color:var(--dim);margin-top:6px">Positions sorties du portefeuille : '+d.exits.map(function(q){return q.name+' ('+f13Money(q.value)+')';}).join(' · ')+'</div>';
+    h+='</details></div>';
+  });
+  h+='</div>';
   return h;
 }
 

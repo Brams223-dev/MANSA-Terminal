@@ -41,7 +41,9 @@ function parseInfoTable(xml) {
     const b = m[1]
     if (tag(b, 'putCall')) continue // on ne garde que les titres détenus (pas les options)
     const cusip = tag(b, 'cusip')
-    const name = tag(b, 'nameOfIssuer').replace(/&amp;/g, '&')
+    let name = tag(b, 'nameOfIssuer').replace(/&amp;/g, '&')
+    const cls = tag(b, 'titleOfClass').replace(/&amp;/g, '&')
+    if (cls && !/^(COM|COMMON|CL [A-C]|CLASS [A-C]|ORD|SHS|COM.*)$/i.test(cls) && !name.toUpperCase().includes(cls.toUpperCase())) name += ' · ' + cls
     const value = Number(tag(b, 'value')) || 0
     const shares = Number(tag(b, 'sshPrnamt')) || 0
     const k = cusip || name
