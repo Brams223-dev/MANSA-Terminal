@@ -3100,6 +3100,16 @@ function showFXDetail(pair){
 
 /* COT — données réelles CFTC via /api/cot (USD, XAU, BTC restent indicatifs) */
 var COT_REAL={ok:false,date:'',tried:false};
+var COT_RAW=null;
+/* Flux institutionnel réel (CFTC) pour une paire et une position : renforce / allège */
+function cotFlowFor(pair,pos){
+  if(!COT_RAW)return null;
+  var q=String(pair).split('/');if(q.length!==2)return null;
+  function ch(c){if(c==='USD')return 0;return COT_RAW[c]&&typeof COT_RAW[c].netChange==='number'?COT_RAW[c].netChange:null;}
+  var a=ch(q[0]),b=ch(q[1]);if(a===null||b===null)return null;
+  var d=a-b;if(pos==='SHORT')d=-d;
+  return {d:d,date:(COT_RAW[q[0]]&&COT_RAW[q[0]].date||COT_RAW[q[1]]&&COT_RAW[q[1]].date||'').slice(0,10)};
+}
 function cotFmt(n){var a=Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (n>=0?'+':'-')+a;}
 function cotToFX(cd){
   function b(c){return c==='USD'?50:(cd[c]?cd[c].bullPct:null);}
@@ -3123,8 +3133,9 @@ function loadRealCOT(){
       var r=j.data[d.s]; if(!r) return;
       d.l=r.bullPct; d.sh=100-r.bullPct; d.net=cotFmt(r.ncNet); d.chg=cotFmt(r.netChange); d.real=true; n++; dt=r.date||dt;
     });
-    if(n){COT_REAL.ok=true;COT_REAL.date=(dt||'').slice(0,10);cotToFX(j.data);}
+    if(n){COT_REAL.ok=true;COT_REAL.date=(dt||'').slice(0,10);COT_RAW=j.data;cotToFX(j.data);}
     renderCOT();
+    try{if(typeof SM_TAB!=='undefined'&&SM_TAB==='banks'&&document.getElementById('sm-tab-content'))showSMTab('banks');}catch(e){}
   }).catch(function(){renderCOT();});
 }
 function renderCOT(){
@@ -8485,11 +8496,14 @@ function renderSM_Banks(){
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
   h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏦 POSITIONS DES GRANDES BANQUES <span style="font-size:8px;color:var(--dim)">[Source: desks OTC · Estimations agrégées]</span></div>';
   h+='<div style="font-size:9px;color:var(--dim);margin-bottom:4px;line-height:1.7">Les desks Forex des grandes banques représentent <strong style="color:var(--text)">~75% du volume mondial</strong>. Suivre leur biais = suivre le flux institutionnel dominant.</div>';
+  h+='<div style="font-size:9px;line-height:1.7;color:var(--gold);background:rgba(200,160,60,.08);border:1px solid rgba(200,160,60,.3);border-radius:6px;padding:8px 10px;margin-top:8px">⚠ Les lignes par banque (taille, depuis, objectif, SL, confiance) sont des données de démonstration : aucune source publique ne dit quand une banque précise entre ou sort. La colonne <strong>Sortie ?</strong> est, elle, réelle : elle compare la variation hebdomadaire des positions des gros fonds (rapport CFTC'+(COT_REAL.date?' du '+COT_REAL.date:'')+') au sens de la position. ▲ = ils renforcent, ▼ = ils allègent. Ce sont les fonds en général, pas la banque nommée.</div>';
   h+='</div>';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;overflow:hidden;margin-bottom:14px">';
-  h+=tHead(['Banque','Paire','Position','Taille','Depuis','Objectif','SL','Confiance']);
+  h+=tHead(['Banque','Paire','Position','Taille','Depuis','Objectif','SL','Confiance','Sortie ? (flux réel COT)']);
   BANK_POSITIONS.forEach(function(b){
     var isLong=b.pos==='LONG';
+    var fl=cotFlowFor(b.cur,b.pos),flHtml='<span style="color:var(--dim);font-size:8px">— pas de donnée</span>';
+    if(fl){flHtml=fl.d>0?'<span style="color:var(--green);font-weight:700">▲ Renforcent</span>':fl.d<0?'<span style="color:var(--orange);font-weight:700">▼ Allègent (sortie ?)</span>':'<span style="color:var(--dim)">= Stable</span>';}
     h+=tRow([
       '<strong style="color:var(--text)">'+b.bank+'</strong>',
       '<span style="color:var(--gold)">'+b.cur+'</span>',
@@ -8504,6 +8518,7 @@ function renderSM_Banks(){
       +'</div>'
       +'<span style="font-size:8px;color:var(--dim)">'+b.conf+'%</span>'
       +'</div>',
+      flHtml,
     ]);
   });
   h+='</tbody></table></div>';
