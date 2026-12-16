@@ -70,6 +70,19 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=3600')
   try {
+    // mode vérification : /api/inst13f?names=1067983,1350694 → renvoie seulement les noms officiels SEC
+    if (req.query.names) {
+      const ids = String(req.query.names).split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 40)
+      const out = await Promise.all(ids.map(async id => {
+        try {
+          const sb = await get(`https://data.sec.gov/submissions/CIK${id.padStart(10, '0')}.json`, true)
+          const f = sb.filings.recent
+          const i = f.form.indexOf('13F-HR')
+          return { cik: id, name: sb.name, last13F: i >= 0 ? f.reportDate[i] : null }
+        } catch (e) { return { cik: id, error: e.message } }
+      }))
+      return res.status(200).json({ ok: true, names: out })
+    }
     const cik = String(req.query.cik || '').replace(/\D/g, '')
     if (!cik) return res.status(400).json({ ok: false, error: 'cik manquant' })
     const sub = await get(`https://data.sec.gov/submissions/CIK${cik.padStart(10, '0')}.json`, true)
