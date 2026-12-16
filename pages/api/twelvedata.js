@@ -3,7 +3,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { symbol, interval, outputsize, type, end_date, timezone } = req.query;
-  const key = process.env.TWELVE_DATA_KEY || 'cc40ac364971462daf811687c97c4e5d';
+  const key = process.env.TWELVE_DATA_KEY;
 
   try {
     let url = '';

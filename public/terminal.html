@@ -7041,7 +7041,15 @@ function addTabMeanings(){
       +'<div class="mean-row"><b>C\'EST QUOI ?</b>'+esc(m.what)+'</div>'
       +'<div class="mean-row"><b>ÇA SERT À QUOI ?</b>'+esc(m.use)+'</div>'
       +'<div class="mean-terms">'+m.terms.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';}).join('')+'</div>';
+    box.style.display='none';
+    var dot=document.createElement('button');
+    dot.type='button';dot.className='tg-dot mean-dot';dot.textContent='?';
+    dot.title='C\'est quoi en fran\u00e7ais ? (clique pour ouvrir / fermer)';
+    dot.addEventListener('click',function(e){e.stopPropagation();var o=box.style.display==='none';box.style.display=o?'block':'none';dot.classList.toggle('on',o);});
     var title=panel.querySelector('.p-title');
+    var tt=panel.querySelector('.p-title-text');
+    if(tt) tt.appendChild(dot);
+    else if(title) title.appendChild(dot);
     if(title&&title.parentNode===panel) title.insertAdjacentElement('afterend',box);
     else panel.insertBefore(box,panel.firstChild);
   });
