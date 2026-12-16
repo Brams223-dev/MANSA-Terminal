@@ -2043,10 +2043,10 @@ body{padding-top:22px;}
         </div>
         <div class="leg-card" style="margin-bottom:10px">
           <div class="leg-card-title">🏗️ S2 — Structure Protocol</div>
-          <div class="leg-row"><span class="leg-key">Instruments</span><span class="leg-val">Forex : paires majeures et mineures (pas d'exotiques)</span></div>
-          <div class="leg-row"><span class="leg-key">Unités de temps</span><span class="leg-val">M30 à H4 uniquement, pas de multi-timeframe</span></div>
-          <div class="leg-row"><span class="leg-key">Logique</span><span class="leg-val">Structure 1 (tendance) puis structure 2 (consolidation), entrée sur la clôture franche au-delà de la zone psychologique ou sur pullback</span></div>
-          <div class="leg-row"><span class="leg-key">Règles</span><span class="leg-val">EMA 100 · stop derrière le dernier creux/sommet · RR minimum 2.5 · pas de clôture partielle · détail dans l'onglet STRATS</span></div>
+          <div class="leg-row"><span class="leg-key">Instruments</span><span class="leg-val">Crosses Forex (EUR/GBP, EUR/AUD, GBP/JPY…)</span></div>
+          <div class="leg-row"><span class="leg-key">Timeframes</span><span class="leg-val">D1 structure principale → H4 structure interne → H1/H4 entrée</span></div>
+          <div class="leg-row"><span class="leg-key">Critères auto</span><span class="leg-val">① COT cross aligné ② DMX extrême cross ③ Deux paires de la cross alignées ④ Signal composite fort</span></div>
+          <div class="leg-row"><span class="leg-key">Logique</span><span class="leg-val">Identifier une structure externe (range/tendance D1) puis une structure interne (H4) dans le même sens pour timing précis</span></div>
         </div>
         <div class="leg-card" style="margin-bottom:10px">
           <div class="leg-card-title">📈 S3 — Swing Action Market</div>
@@ -6769,7 +6769,7 @@ function setupCard(d,sc,strat){
 
   var notStrat='';
   if(strat==='s1') notStrat='Confirmer : trendline 2 touches · rejection · break neckline · MA100 · RR ≥ 2.5';
-  else if(strat==='s2') notStrat='Confirmer : structure 1 + structure 2 · clôture franche au-delà de la zone · EMA 100 · RR ≥ 2.5';
+  else if(strat==='s2') notStrat='Confirmer : 2 structures · breakout zone clé · clôture bougie · MA100 plate · RR ≥ 2.5';
   else notStrat='Confirmer : pattern (DoubleBottom/ETEi/Drapeau) · cassure · clôture H4/D · MA100 · RR ≥ 2:1';
 
   var sigCls=d.sig==='Haussier'?'up':d.sig==='Baissier'?'dn':'neu';
@@ -6827,8 +6827,29 @@ function renderS1(){
 }
 
 function renderS2(){
-  var h='<div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6"><strong style="color:var(--text)">Stratégie Structure Protocol</strong> — M30 à H4 · structure 1 (tendance) + structure 2 (consolidation) · clôture franche au-delà de la zone · EMA 100 · RR min 2.5</div>';
-  h+='<div style="padding:18px;background:var(--s1);border:1px solid var(--border2);border-radius:8px;font-size:10px;color:var(--dim);line-height:1.8">La détection automatique des structures sur le prix n\'est pas encore active : cette stratégie ne se note pas avec le COT ou le sentiment retail. Les règles complètes sont dans l\'onglet <strong style="color:var(--gold)">STRATS</strong>.</div>';
+  var results=SETUPS_FX.map(function(d){return {d:d,sc:scoreS2(d)};})
+    .filter(function(x){return x.sc.pts>=2;})
+    .sort(function(a,b){return b.sc.pts-a.sc.pts;});
+
+  var strong=results.filter(function(x){return x.sc.pts===x.sc.max;});
+  var mod=results.filter(function(x){return x.sc.pts===x.sc.max-1;});
+  var watch=results.filter(function(x){return x.sc.pts===x.sc.max-2;});
+
+  var h='<div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6"><strong style="color:var(--text)">Stratégie Structure Protocol</strong> — M30 → H8 · Ancienne tendance + reversal · Breakout zone clé · MA100 plate/direction · RR min 2.5</div>';
+
+  if(strong.length){
+    h+='<div style="font-size:9px;font-weight:700;color:var(--green);letter-spacing:.1em;margin-bottom:8px">🔥 SETUPS FORTS — '+strong.length+' paire(s)</div>';
+    strong.forEach(function(x){h+=setupCard(x.d,x.sc,'s2');});
+  }
+  if(mod.length){
+    h+='<div style="font-size:9px;font-weight:700;color:var(--gold);letter-spacing:.1em;margin:12px 0 8px">⚡ MODÉRÉS — '+mod.length+' paire(s)</div>';
+    mod.forEach(function(x){h+=setupCard(x.d,x.sc,'s2');});
+  }
+  if(watch.length){
+    h+='<div style="font-size:9px;font-weight:700;color:var(--blue);letter-spacing:.1em;margin:12px 0 8px">👁 À SURVEILLER — '+watch.length+' paire(s)</div>';
+    watch.forEach(function(x){h+=setupCard(x.d,x.sc,'s2');});
+  }
+  if(!results.length) h+='<div style="padding:24px;text-align:center;color:var(--dim);font-size:10px">Aucun setup détecté actuellement.</div>';
   return h;
 }
 
@@ -8409,7 +8430,7 @@ function renderSM_DMX(){
   });
   h+='</tbody></table></div>';
   h+='<div style="margin-top:10px;padding:10px 12px;background:rgba(200,160,60,.04);border:1px solid rgba(200,160,60,.12);border-radius:6px;font-size:8.5px;color:var(--dim);line-height:1.8">';
-  h+='<strong style="color:var(--gold)">🎯 Lecture :</strong> Repère les paires où le COT institutionnel est aligné avec ton biais. Ce signal complète ton analyse mais ne remplace pas les règles de Structure Protocol (onglet STRATS).';
+  h+='<strong style="color:var(--gold)">🎯 Utilisation Structure Protocol :</strong> Repère les paires DMX &lt;30% Long (retail massif SHORT → institutionnels LONG) ET COT institutionnel Long → biais haussier pour ta Structure Protocol D1/H4.';
   h+='</div>';
   return h;
 }
@@ -8529,7 +8550,7 @@ function renderSM_Dark(){
   });
   h+='</tbody></table></div>';
   h+='<div style="padding:10px 12px;background:rgba(153,102,255,.04);border:1px solid rgba(153,102,255,.15);border-radius:6px;font-size:8.5px;color:var(--dim);line-height:1.8">';
-  h+='<strong style="color:var(--purple)">🎯 Ichimoku :</strong> Un gros BUY dark pool sur une paire = accumulation institutionnelle. Si c\'est sur EUR/USD et que le nuage est haussier → signal de confirmation pour ton entrée.';
+  h+='<strong style="color:var(--purple)">🎯 Structure Protocol / Ichimoku :</strong> Un gros BUY dark pool sur une paire = accumulation institutionnelle. Si c\'est sur EUR/USD et que la structure D1 est haussière → signal de confirmation fort pour ton entrée.';
   h+='</div>';
   return h;
 }
@@ -8922,7 +8943,7 @@ function renderIndicesPanel(){
   h+='</tbody></table></div></div>';
   /* Tip */
   h+='<div style="background:rgba(200,160,60,.04);border:1px solid rgba(200,160,60,.15);border-radius:6px;padding:12px 14px;font-size:9px;color:var(--dim);line-height:1.8">';
-  h+='<strong style="color:var(--gold)">💡 Lecture :</strong> La devise forte contre la devise faible donne un biais directionnel. Ce signal complète ton analyse mais ne remplace pas les règles de Structure Protocol (onglet STRATS).';
+  h+='<strong style="color:var(--gold)">💡 Utilisation Structure Protocol :</strong> ① Trouve la devise forte (≥65) + faible (≤40) ② C\'est le biais directionnel ③ Confirme avec DMX + COT ④ Va chercher la double structure sur H4 dans ce sens';
   h+='</div>';
   el.innerHTML=h;
 }
@@ -8985,15 +9006,135 @@ function renderPTL_DS(){
   var h='';
   h+='<div style="background:linear-gradient(135deg,rgba(200,160,60,.08) 0%,var(--s1) 100%);border:1px solid rgba(200,160,60,.25);border-radius:10px;padding:16px 18px;margin-bottom:14px">';
   h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--gold2);margin-bottom:6px">🏗️ STRUCTURE PROTOCOL</div>';
-  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Stratégie de swing trading de retournement sur le Forex : une <strong style="color:var(--text)">structure 1</strong> (tendance) suivie d\'une <strong style="color:var(--text)">structure 2</strong> (consolidation), puis une entrée sur la sortie de la zone psychologique. <strong style="color:var(--text)">M30 à H4</strong>, EMA 100, ratio minimum 2,5R.</div>';
+  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Identifier une <strong style="color:var(--text)">structure D1 externe</strong> (range ou tendance) et une <strong style="color:var(--text)">structure H4 interne</strong> dans le même sens. La confluence des deux timeframes + force des devises = entrée de haute probabilité.</div>';
   h+='</div>';
-  var SECT=[["Principe", ["Swing trading de retournement : les mouvements se développent sur plusieurs jours, les scénarios se préparent à l'avance.", "Une fois la stratégie maîtrisée : 2 à 3 heures par semaine pour l'analyse, la préparation et le suivi.", "Utilisable chez FTMO comme sur un compte réel (courtiers CFD), en adaptant la gestion du risque au cadre du compte.", "Ne changer aucun paramètre : la stratégie n'a été testée qu'avec ces règles."]], ["Marchés et organisation", ["Forex majeur et mineur. Les exotiques sont écartées, notamment à cause des coûts.", "Pas de trading en mars (résultats négatifs sur les années testées).", "Analyse et alertes le week-end, puis suivi passif en semaine de 8h à 21h. Une revue le mercredi peut compléter la préparation.", "Aucune entrée entre 21h et 8h."]], ["Unités de temps", ["De M30 à H4 maximum. Pas de M15, pas de journalier. Le M30 représente le plus grand échantillon de trades testés.", "Multi-timeframe interdit : conserver une seule unité de temps pour les deux structures et pour l'EMA 100.", "Choisir l'unité de temps où les bougies sont lisibles (ni trop courte, ni trop longue)."]], ["Structure 1 : la tendance initiale", ["Théorie de Dow : une tendance baissière forme des bas plus bas et des hauts plus bas. Une tendance haussière forme des hauts plus hauts et des bas plus hauts.", "Avant un scénario acheteur, identifier une vraie tendance baissière (l'inverse avant un scénario vendeur).", "Relier les hauts plus bas pour tracer la ligne de tendance, et lire la succession des bas plus bas sur toute la structure 1."]], ["Structure 2 : le mouvement hésite", ["Après la tendance, la structure 2 commence par une consolidation. Lire toute sa construction : elle peut dessiner une figure de retournement.", "Elle doit être suffisamment développée en durée et en amplitude par rapport à la structure 1.", "Il n'y a pas de nombre universel de bougies, de contacts ou de pips : la qualité se juge dans le contexte de l'ensemble."]], ["Cas 1 : la structure détachée", ["La structure 2 quitte la ligne de tendance de la structure 1 : les deux phases sont visuellement distinctes.", "Sortir de la ligne de tendance ne suffit pas : attendre une clôture franche au-delà de la zone de la structure 2.", "Vérifier ensuite l'EMA 100, l'invalidation structurelle, l'objectif à l'origine et le ratio initial."]], ["Cas 2 : deux structures en une", ["La structure 2 se forme à l'intérieur de la tendance de la structure 1.", "Deux obstacles : à l'achat, attendre une clôture au-dessus de la zone ET au-dessus de la ligne de tendance de la structure 1.", "Une clôture au-delà de la zone seule est insuffisante si la ligne de tendance reste devant le prix."]], ["La zone psychologique", ["Délimiter la résistance (à l'achat) à partir des corps, des mèches et des réactions précédentes : une bande qui regroupe les réactions de prix pertinentes.", "Sa largeur est une estimation : la zone psychologique ne se réduit pas à un prix exact.", "Plusieurs impacts rendent la zone plus forte."]], ["Filtre EMA 100", ["À l'achat, le prix doit se situer au-dessus de l'EMA 100. À la vente, en dessous.", "L'EMA 100 accompagne la lecture des deux structures. Elle ne remplace pas la validation de la construction."]], ["Confirmer la cassure", ["On ne connaît pas l'amplitude réelle d'une zone psychologique : une clôture juste à sa frontière peut encore être dans la zone réelle.", "À l'achat, la bougie doit clôturer au-dessus de la ligne de marge, placée au-dessus de la zone. Une mèche seule ne suffit pas.", "La marge est l'espace entre la limite de la zone et la ligne à franchir en clôture. Sa distance dépend du contexte.", "Si des mèches dépassent la zone alors que les corps restent en dessous : tracer une ligne sur la mèche la plus haute et attendre une clôture au-dessus de cette ligne."]], ["Cassure directe ou pullback", ["Toujours la clôture en priorité : si l'entrée à la clôture est valide et possible, on la prend. Le pullback n'est pas une alternative à attendre à la place.", "Le pullback sert uniquement si l'entrée à la clôture n'a pas pu être prise : attendre le retour sur le niveau franchi après une cassure confirmée, avec les critères du plan.", "Stop loss à l'achat : sous le dernier bas avant la cassure, puis sous le bas du pullback, avec une marge adaptée."]], ["La bougie de prise de position", ["Bougie clôturée dans le sens de l'entrée, avec au moins 50 % de force et aucun doji.", "Achat : force acheteuse = (corps + mèche basse) ÷ hauteur totale × 100. La mèche haute représente les vendeurs. Minimum 50 % : si la mèche haute domine, l'entrée est refusée.", "Vente : force vendeuse = (corps + mèche haute) ÷ hauteur totale × 100. La mèche basse représente les acheteurs. Minimum 50 %.", "Tous les dojis sont invalides, même si le calcul atteint 50 %."]], ["Stop loss", ["À l'achat, sous le dernier bas structurel, avec une marge adaptée à la volatilité. À la vente, au-dessus du dernier haut.", "Le stop se place aussi du bon côté de l'EMA 100 : sous l'EMA à l'achat, au-dessus à la vente.", "Le stop découle de la construction : on ne le rapproche pas artificiellement pour obtenir un meilleur ratio."]], ["Take profit", ["Viser l'origine de la structure 1 : en haut pour un achat après une baisse, en bas pour une vente après une hausse.", "Placer le take profit sur la clôture de la bougie à l'origine du mouvement, pas sur l'extrémité de sa mèche.", "Conserver l'origine de la structure 1 : ne pas la remplacer par un haut ou un bas intermédiaire.", "Aucune clôture partielle : cette méthode n'a pas été testée avec."]], ["Ratio initial", ["Placer le stop et l'objectif, puis vérifier un ratio d'au moins 2,5R.", "Garder les niveaux donnés par la structure, sans les déplacer pour améliorer le ratio.", "Sous 2,5R, l'opportunité est avortée."]], ["Le scénario complet (achat)", ["Construire : identifier les bas plus bas et hauts plus bas de la structure 1, puis une structure 2 suffisamment développée. Délimiter sa résistance.", "Valider : clôture au-dessus de la zone avec une marge, prix au-dessus de l'EMA 100. En deux-en-un, franchir aussi la ligne de tendance. Bougie haussière non doji avec au moins 50 % de force acheteuse.", "Encadrer : stop sous le dernier bas et sous l'EMA, avec marge. Objectif à l'origine de la baisse. Ratio initial supérieur ou égal à 2,5. Puis contrôle du contexte et du risque."]], ["Trade management", ["Suivre la progression selon la théorie de Dow, sur la même unité de temps : à l'achat, les bas plus hauts ; à la vente, les hauts plus bas.", "Confirmer d'abord : à l'achat, un nouveau haut plus haut confirme le bas plus haut retenu. À la vente, un nouveau bas plus bas confirme le haut plus bas retenu.", "Ajuster le stop : à l'achat, le remonter sous le dernier bas plus haut confirmé ; à la vente, l'abaisser au-dessus du dernier haut plus bas confirmé. Garder une marge adaptée à la volatilité, sans éloigner le stop.", "Changement de position : une nouvelle double structure complète validée dans le sens opposé (même unité de temps, zone franchie en clôture avec marge, EMA 100 cohérente) déclenche la sortie de la position en cours, puis l'entrée dans le nouveau sens avec son propre stop, son objectif et un ratio d'au moins 2,5. Un achat est clôturé avant une vente, et inversement."]], ["Money management", ["Risque fixé à l'avance et appliqué de la même façon à chaque position. Ne jamais changer son risque par position : ni pour se refaire après une perte, ni par peur après un gain. Adapter la taille au stop pour respecter ce même risque.", "Référence : 1 % par position, avec des plafonds de 2 % par jour, 4 % par semaine et 12 % par mois. En prop firm, 1 % par position et la limite de la prop firm. Simulations de la carte : 1 % en prop firm, 2 % et 3 % sur compte réel (elles ne modifient pas les plafonds).", "L'exposition non sécurisée reste à compter dans le risque.", "Drawdown du backtest (28 paires Forex) : maximum historique de 8,42R ; moyenne estimée de 2,20R sur 65 épisodes terminés."]], ["Annonces et corrélation", ["Aucune position ouverte pendant les 30 minutes avant et les 30 minutes après une annonce économique majeure concernant les devises tradées : NFP, CPI, PPI, FOMC, chômage et décisions de taux.", "Pendant une annonce, la volatilité et le spread peuvent grimper : le coût d'entrée augmente dans les deux sens.", "La corrélation n'est pas un filtre du plan. La sélection repose sur la construction, les filtres et les limites de risque. L'univers de 28 paires majeures et mineures répartit les opportunités."]]];
-  SECT.forEach(function(sec){
-    h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:10px">';
-    h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:8px">'+sec[0]+'</div>';
-    sec[1].forEach(function(l){h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8;padding-left:10px;margin-bottom:3px">• '+l+'</div>';});
-    h+='</div>';
+
+  /* ── LIVE SCANNER DS ── */
+  h+='<div style="background:var(--s1);border:1px solid rgba(200,160,60,.3);border-radius:8px;padding:14px;margin-bottom:14px">';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:10px">⚡ SCANNER LIVE — STRUCTURE PROTOCOL <span style="font-size:8px;color:var(--dim);font-family:var(--fm)">[Calcul automatique depuis COT + DMX + Force Devises]</span></div>';
+  h+=tHead(['Paire','Force Base','Force Quote','Écart','DMX Retail','COT Inst.','Score DS','Biais']);
+  var dsPairsAll=['EUR/GBP','GBP/JPY','EUR/JPY','EUR/AUD','AUD/JPY','GBP/CAD','EUR/USD','GBP/USD','XAU/USD'];
+  dsPairsAll.forEach(function(pair){
+    var parts=pair.split('/');
+    var b=parts[0],q=parts[1];
+    var csB=CURRENCY_STRENGTH[b],csQ=CURRENCY_STRENGTH[q];
+    if(!csB||!csQ)return;
+    var diff=csB.score-csQ.score;
+    var absDiff=Math.abs(diff);
+    var fx=FX.find(function(f){return f.p===pair;});
+    var dmxOk=fx&&(fx.dmx<=32||fx.dmx>=68);
+    var dmxLabel=fx?fx.dmx+'%':'—';
+    var dmxCol=fx?(fx.dmx<=32?'var(--green)':fx.dmx>=68?'var(--red)':'var(--dim)'):'var(--dim)';
+    var cotOk=false;
+    if(fx){
+      if(diff>0&&fx.cot==='Long')cotOk=true;
+      if(diff<0&&fx.cot==='Short')cotOk=true;
+    }
+    var cotLabel=fx?fx.cot:'—';
+    var cotCol=fx?(fx.cot==='Long'?'var(--green)':'var(--red)'):'var(--dim)';
+    /* Score DS : force(40%) + DMX(30%) + COT(30%) */
+    var scoreForce=Math.min(absDiff/30*100,100)*0.4;
+    var scoreDmx=dmxOk?30:0;
+    var scoreCot=cotOk?30:0;
+    var scoreTotal=Math.round(scoreForce+scoreDmx+scoreCot);
+    var sCol=scoreTotal>=70?'var(--green)':scoreTotal>=45?'var(--gold)':'var(--dim)';
+    var sLabel=scoreTotal>=70?'🔥 FORT':scoreTotal>=45?'⏳ MODÉRÉ':'⚪ Faible';
+    var biasDir=diff>0?'▲ LONG '+b:diff<0?'▼ SHORT '+b:'— Neutre';
+    var biasCol=diff>0?'var(--green)':diff<0?'var(--red)':'var(--dim)';
+    h+=tRow([
+      '<strong style="color:var(--gold);cursor:pointer" onclick="showFXDetail(\''+pair+'\')">'+pair+'</strong>',
+      '<span style="color:'+csB.col+';font-weight:700">'+csB.score+'</span>',
+      '<span style="color:'+csQ.col+';font-weight:700">'+csQ.score+'</span>',
+      '<span style="font-weight:700;color:'+(absDiff>=15?'var(--green)':'var(--dim)')+'">'+absDiff+'pts</span>',
+      '<span style="color:'+dmxCol+';font-weight:700">'+dmxLabel+'</span>',
+      '<span style="color:'+cotCol+';font-weight:700">'+cotLabel+'</span>',
+      '<div style="display:flex;align-items:center;gap:5px">'
+        +'<div style="width:50px;height:8px;background:var(--s3);border-radius:2px;overflow:hidden">'
+        +'<div style="height:100%;width:'+scoreTotal+'%;background:'+sCol+'"></div>'
+        +'</div>'
+        +'<span style="font-size:8px;font-weight:700;color:'+sCol+'">'+scoreTotal+'%</span>'
+      +'</div>',
+      '<span style="font-weight:700;color:'+biasCol+'">'+biasDir+'</span>',
+    ]);
   });
+  h+='</tbody></table></div></div>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">';
+  /* Checklist */
+  h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:12px">✅ CHECKLIST D\'ENTRÉE</div>';
+  h+=makeChecklist('ds',[
+    {l:'Force devises alignée (écart ≥ 15 pts)',sub:'Onglet Force Devises → Forte base / Faible quote'},
+    {l:'COT institutionnel dans le sens',sub:'Hedge funds longs (long) ou shorts (short)'},
+    {l:'DMX extrême contrarien ≤ 30%',sub:'Retail sous-pondéré = institutionnels accumulent'},
+    {l:'Structure D1 clairement définie',sub:'Range borné ou tendance HH/HL (bull) / LH/LL (bear)'},
+    {l:'Structure H4 dans le sens du D1',sub:'Mini-structure interne alignée sur la macro'},
+    {l:'Zone de liquidité H4 identifiée',sub:'Creux/sommet H4 précédent à casser'},
+    {l:'Saisonnalité favorable (mois en cours)',sub:'Historique saisonnier favorable à la direction'},
+    {l:'Ratio R/R ≥ 2.5 (objectif 4.5+)',sub:'SL sous dernier bas H4 · TP prochain niveau D1'},
+  ],'var(--gold)');
+  h+='</div>';
+  /* Paires optimales */
+  h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:10px">🎯 PAIRES OPTIMALES STRUCTURE PROTOCOL</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);margin-bottom:10px">Idéal sur les crosses — force relative directe entre 2 devises</div>';
+  var dsPairs=[
+    {p:'EUR/GBP',why:'Force EUR vs GBP directement lisible'},
+    {p:'GBP/JPY',why:'Cross volatile → double structure nette'},
+    {p:'EUR/JPY',why:'Forte liquidité institutionnelle'},
+    {p:'EUR/AUD',why:'Divergence COT EUR/AUD fréquente'},
+    {p:'AUD/JPY',why:'Risk-on/off amplifié'},
+    {p:'GBP/CAD',why:'Structure technique propre H4'},
+  ];
+  dsPairs.forEach(function(dp){
+    var fx=FX.find(function(f){return f.p===dp.p;});
+    var parts=dp.p.split('/');
+    var csB=CURRENCY_STRENGTH[parts[0]],csQ=CURRENCY_STRENGTH[parts[1]];
+    var aligned=csB&&csQ&&Math.abs(csB.score-csQ.score)>=15;
+    var dmxOk=fx&&(fx.dmx<=30||fx.dmx>=75);
+    var ready=(aligned&&dmxOk)?'🔥 ALIGNÉ':'⏳ Surveiller';
+    var readyCol=(aligned&&dmxOk)?'var(--green)':'var(--dim)';
+    h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:7px 9px;background:var(--s2);border-radius:5px;cursor:pointer" onclick="showFXDetail(\''+dp.p+'\')">'
+      +'<div style="flex:1"><div style="font-size:10px;font-weight:700;color:var(--gold)">'+dp.p+'</div>'
+      +'<div style="font-size:8px;color:var(--dim)">'+dp.why+'</div></div>'
+      +'<div style="font-size:8px;font-weight:700;color:'+readyCol+'">'+ready+'</div>'
+      +(fx?'<div style="font-size:8px;color:'+(fx.dmx<=30?'var(--green)':fx.dmx>=75?'var(--red)':'var(--dim)')+'">DMX '+fx.dmx+'%</div>':'')
+      +'</div>';
+  });
+  h+='</div></div>';
+  /* Top Down */
+  h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:12px">';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:12px">⏱️ PROCESS TOP-DOWN STRUCTURE PROTOCOL</div>';
+  [
+    {tf:'📅 W1/M',role:'Biais global',act:'COT + Saisonnalité → direction macro'},
+    {tf:'📆 D1',role:'Structure externe',act:'Range ou tendance principale · Zones liquidité D1'},
+    {tf:'⏰ H4',role:'Structure interne',act:'Mini-structure dans le sens D1 · Point d\'intérêt H4'},
+    {tf:'⏱ H1',role:'Entrée & timing',act:'Break structure interne → entrée · SL sous dernier bas H4'},
+  ].forEach(function(s){
+    h+='<div style="display:flex;gap:12px;margin-bottom:7px;padding:8px 10px;background:var(--s2);border-radius:5px">'
+      +'<div style="font-size:9px;font-weight:700;color:var(--gold);min-width:72px;flex-shrink:0">'+s.tf+' <span style="color:var(--dim);font-weight:400">'+s.role+'</span></div>'
+      +'<div style="font-size:8.5px;color:var(--dim)">'+s.act+'</div>'
+      +'</div>';
+  });
+  h+='</div>';
+  /* Gestion */
+  h+='<div style="background:rgba(0,200,120,.04);border:1px solid rgba(0,200,120,.15);border-radius:8px;padding:14px">';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--green);margin-bottom:10px">💰 GESTION PTL — RÈGLES D\'OR</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
+  [
+    {l:'Risque / Trade',v:'1% std · 2% setup 🔥'},
+    {l:'R/R minimum',v:'2.5 · Objectif 4.5–7+'},
+    {l:'Entrée optimale',v:'40% du mvt · cible 5%'},
+    {l:'SL placement',v:'Sous dernier bas H4'},
+    {l:'Pyramiding',v:'Ajout si +1R validé'},
+    {l:'Max exposition',v:'3 positions · 6% total'},
+  ].forEach(function(r){
+    h+='<div style="background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:8px 10px">'
+      +'<div style="color:var(--dim);font-size:8px;margin-bottom:3px">'+r.l+'</div>'
+      +'<div style="font-weight:700;font-size:9px;color:var(--green)">'+r.v+'</div>'
+      +'</div>';
+  });
+  h+='</div></div>';
+  attachScoreListener('ds',8,['🔥 SETUP VALIDE — Chercher l\'entrée','⏳ Attendre confirmation','❌ Setup incomplet']);
   return h;
 }
 
@@ -9743,7 +9884,7 @@ function renderCommunity(){
   h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:14px">⚡ LES 3 STRATÉGIES PTL</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">';
   [
-    {icon:'🏗️',name:'Structure Protocol',aka:'M30 → H4',desc:'Stratégie de retournement en deux structures : une tendance, puis une consolidation. Entrée sur la clôture franche au-delà de la zone psychologique ou sur pullback, filtre EMA 100, stop derrière le dernier creux ou sommet. R/R minimum 2.5, aucune clôture partielle.',risk:'1%',rr:'2.5 minimum',tf:'M30 · H1 · H4'},
+    {icon:'🏗️',name:'Structure Protocol',aka:'M30 → D1',desc:'Confluence de structures de marché HTF/LTF avec confirmation Smart Money. Structure externe D1 + structure interne H4 dans le même sens. R/R minimum 2.5, objectif 4.5 à 7+.',risk:'1%',rr:'2.5 → 7+',tf:'M30 · H1 · H4 · D1'},
     {icon:'🌊',name:'Multi TF Ichimoku',aka:'M15 → D1',desc:'Lecture du nuage Ichimoku sur 4 timeframes simultanément. Signal idéal = alignement complet du Kumo. Entrée TK cross + confirmation Kijun HTF.',risk:'1-2%',rr:'3 → 6+',tf:'M15 · H1 · H4 · D1'},
     {icon:'📈',name:'Swing Action Market',aka:'H1 · H4 · D1 · Weekly',desc:'Trades swing multi-semaines avec 3 entrées progressives (pyramiding) pour capitaliser sur les tendances institutionnelles de fond.',risk:'1% × 3',rr:'4 → 10+',tf:'H1 · H4 · D1 · W1'},
   ].forEach(function(s){
@@ -10385,21 +10526,21 @@ var PTL_CHECKLISTS = {
     label: '🔴 Structure Protocol',
     color: '#ff4466',
     items: [
-      { id:'crit-1', name:'Structure 1 (tendance) et structure 2 (consolidation) identifiées' },
-      { id:'crit-2', name:'Clôture au-delà de la zone avec marge, bougie non doji avec au moins 50 % de force' },
-      { id:'crit-3', name:'EMA 100 : achat au-dessus, vente en dessous' },
-      { id:'crit-4', name:'Aucune annonce majeure 30 min avant et après, entrée entre 8h et 21h' },
-      { id:'crit-5', name:'Stop derrière le dernier creux ou sommet, du bon côté de l\'EMA 100' },
-      { id:'crit-6', name:'RR ≥ 2.5 avec cible sur la clôture de la bougie à l\'origine de la structure 1' }
+      { id:'crit-1', name:'2 structures identifiées (H8+M30)' },
+      { id:'crit-2', name:'Zone de cassure claire' },
+      { id:'crit-3', name:'MA100 plate ou dans le sens' },
+      { id:'crit-4', name:'Pas d\'annonce macro dans 24h' },
+      { id:'crit-5', name:'Zone de danger évitée' },
+      { id:'crit-6', name:'RR ≥ 2.5 possible' }
     ],
-    rules: 'STRATÉGIE : Structure Protocol (Forex, paires majeures et mineures)\n'
+    rules: 'STRATÉGIE : Structure Protocol (Forex/Matières premières)\n'
       + 'RÈGLES OBLIGATOIRES :\n'
-      + '1. Structure 1 (tendance) puis structure 2 (consolidation), unités de temps M30 à H4, pas de multi-timeframe\n'
-      + '2. Clôture au-delà de la zone de la structure 2 avec marge (en deux-en-un, aussi au-delà de la ligne de tendance) ; bougie non doji avec au moins 50 % de force ; pullback seulement si l\'entrée à la clôture a été manquée\n'
-      + '3. EMA 100 : achat au-dessus, vente en dessous, sinon opportunité avortée\n'
-      + '4. Aucune position 30 min avant et 30 min après une annonce majeure (NFP, CPI, PPI, FOMC, chômage, taux) ; entrée entre 8h et 21h ; pas de trading en mars\n'
-      + '5. Stop derrière le dernier creux (achat) ou sommet (vente), avec marge, et du bon côté de l\'EMA 100\n'
-      + '6. RR minimum 2,5, take profit sur la clôture de la bougie à l\'origine de la structure 1, aucune clôture partielle\n'
+      + '1. 2 structures graphiques identifiées (H8 macro + M30 micro)\n'
+      + '2. Zone de cassure avec confirmation de bougie\n'
+      + '3. MA100 plate ou alignée dans le sens du trade\n'
+      + '4. Aucune annonce macroéconomique majeure dans les 24h\n'
+      + '5. Zone de danger évitée (zone d\'approvisionnement/demande forte)\n'
+      + '6. RR minimum 2.5:1\n'
       + 'VÉRIFIER ces 6 critères dans ton analyse checklist.',
     rrMin: '2.5:1'
   },
