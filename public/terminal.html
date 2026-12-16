@@ -9053,23 +9053,66 @@ function dsdDetect(cs,opt){
 
 var DSD_STATE={cs:[],res:null,ema:[]};
 function dsdEl(id){return document.getElementById(id);}
+function dsdFetchPages(pair,tf,end,pages){
+  var all=[],cur=end;
+  function one(k){
+    var url='/api/twelvedata?type=time_series&symbol='+encodeURIComponent(pair)+'&interval='+tf+'&outputsize=5000&timezone=Europe/Paris'+(cur?'&end_date='+encodeURIComponent(cur):'');
+    return fetch(url).then(function(r){return r.json();}).then(function(j){
+      if(!j||!j.values||!j.values.length){if(k===0)throw new Error((j&&j.message)||'Aucune donnée reçue');return;}
+      all=all.concat(j.values);
+      cur=j.values[j.values.length-1].datetime;
+      if(k+1<pages&&j.values.length>=5000)return new Promise(function(r){setTimeout(r,1500);}).then(function(){return one(k+1);});
+    });
+  }
+  return one(0).then(function(){
+    var seen={},cs=[];
+    all.forEach(function(v){if(seen[v.datetime])return;seen[v.datetime]=1;cs.push({t:v.datetime,o:+v.open,h:+v.high,l:+v.low,c:+v.close});});
+    cs.sort(function(x,y){return x.t<y.t?-1:x.t>y.t?1:0;});
+    return cs;
+  });
+}
+function dsdOutcome(cs,s){
+  var buy=s.side==='Achat';
+  for(var k=s.idx+1;k<cs.length;k++){
+    var c=cs[k],hitSL=buy?c.l<=s.sl:c.h>=s.sl,hitTP=buy?c.h>=s.tp:c.l<=s.tp;
+    if(hitSL&&hitTP)return {r:-1,res:'stop',bars:k-s.idx};      // même bougie : on compte la perte (prudent)
+    if(hitSL)return {r:-1,res:'stop',bars:k-s.idx};
+    if(hitTP)return {r:s.rr,res:'cible',bars:k-s.idx};
+  }
+  return {r:0,res:'en cours',bars:0};
+}
+function dsdStats(cs,setups){
+  var n=0,w=0,sumR=0,pos=0,neg=0,open=0,dd=0,cum=0,peak=0;
+  setups.forEach(function(s){
+    var o=dsdOutcome(cs,s);s.out=o;
+    if(o.res==='en cours'){open++;return;}
+    n++;if(o.res==='cible'){w++;pos+=o.r;}else neg+=1;
+    sumR+=o.r;cum+=o.r;if(cum>peak)peak=cum;if(peak-cum>dd)dd=peak-cum;
+  });
+  return {n:n,w:w,open:open,wr:n?w/n*100:0,exp:n?sumR/n:0,total:sumR,pf:neg?pos/neg:(pos?99:0),dd:dd};
+}
 function dsdRun(){
   var out=dsdEl('dsd-out');if(!out)return;
-  var pair=dsdEl('dsd-pair').value,tf=dsdEl('dsd-tf').value,end=(dsdEl('dsd-end').value||'').trim();
-  out.innerHTML='<div style="font-size:10px;color:var(--dim)">Chargement des bougies…</div>';
-  var url='/api/twelvedata?type=time_series&symbol='+encodeURIComponent(pair)+'&interval='+tf+'&outputsize=5000&timezone=Europe/Paris'+(end?'&end_date='+encodeURIComponent(end):'');
-  fetch(url).then(function(r){return r.json();}).then(function(j){
-    if(!j||!j.values||!j.values.length)throw new Error((j&&j.message)||'Aucune donnée reçue');
-    var cs=j.values.slice().reverse().map(function(v){return {t:v.datetime,o:+v.open,h:+v.high,l:+v.low,c:+v.close};});
+  var pair=dsdEl('dsd-pair').value,tf=dsdEl('dsd-tf').value,end=(dsdEl('dsd-end').value||'').trim(),pages=+dsdEl('dsd-pages').value||1;
+  out.innerHTML='<div style="font-size:10px;color:var(--dim)">Chargement des bougies ('+pages+' page'+(pages>1?'s':'')+')…</div>';
+  dsdFetchPages(pair,tf,end,pages).then(function(cs){
     var opt={hours:dsdEl('dsd-hours').checked,noMarch:dsdEl('dsd-march').checked,
       minDur:+dsdEl('dsd-mindur').value||DSD_DEF.minDur,minAmp:+dsdEl('dsd-minamp').value||DSD_DEF.minAmp,
       marginATR:+dsdEl('dsd-margin').value||DSD_DEF.marginATR,slBufATR:+dsdEl('dsd-slbuf').value||DSD_DEF.slBufATR};
     var res=dsdDetect(cs,opt);DSD_STATE.cs=cs;DSD_STATE.res=res;DSD_STATE.ema=dsdEMA(cs,100);
+    var st=dsdStats(cs,res.setups);
     var h='<div style="font-size:9px;color:var(--dim);margin-bottom:8px">'+cs.length+' bougies · du '+cs[0].t+' au '+cs[cs.length-1].t+' (heure de Paris) · '+res.setups.length+' setup(s) détecté(s)</div>';
+    if(st.n){
+      var col=st.exp>0?'var(--green)':'var(--red)';
+      h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:10px">'
+        +[['Taux de réussite',st.wr.toFixed(0)+'% ('+st.w+'/'+st.n+')'],['Espérance par trade',(st.exp>=0?'+':'')+st.exp.toFixed(2)+' R'],['Total',(st.total>=0?'+':'')+st.total.toFixed(1)+' R'],['Facteur de profit',st.pf>=99?'∞':st.pf.toFixed(2)],['Pire série (drawdown)','-'+st.dd.toFixed(1)+' R']]
+        .map(function(x,i){return '<div style="background:var(--s2);border-radius:6px;padding:8px 10px"><div style="font-size:8px;color:var(--dim)">'+x[0]+'</div><div style="font-size:13px;font-weight:700;color:'+(i===1||i===2?col:'var(--text)')+'">'+x[1]+'</div></div>';}).join('')+'</div>';
+      h+='<div style="font-size:8.5px;color:var(--dim);margin-bottom:8px;line-height:1.6">Mesuré sur l\'historique chargé : chaque setup est rejoué bougie par bougie, cible ou stop touché en premier. Si les deux sont touchés dans la même bougie, la perte est comptée. Spread et glissement ne sont pas inclus. '+(st.n<30?'<b style="color:var(--gold2)">Moins de 30 trades : échantillon trop petit pour conclure.</b>':'')+(st.open?' '+st.open+' setup(s) encore en cours, non comptés.':'')+'</div>';
+    }
     if(res.setups.length){
-      h+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:9.5px"><tr style="color:var(--dim);text-align:left"><th>Date</th><th>Sens</th><th>Cas</th><th>Entrée</th><th>Stop</th><th>Objectif</th><th>RR</th><th>Force bougie</th></tr>';
-      res.setups.forEach(function(s,i){var col=s.side==='Achat'?'var(--green)':'var(--red)';
-        h+='<tr style="cursor:pointer;border-top:1px solid var(--border)" onclick="dsdShow('+i+')"><td>'+s.t0+'</td><td style="color:'+col+';font-weight:700">'+s.side+'</td><td>'+s.cas+'</td><td>'+s.entry.toFixed(5)+'</td><td>'+s.sl.toFixed(5)+'</td><td>'+s.tp.toFixed(5)+'</td><td>'+s.rr.toFixed(2)+'</td><td>'+s.strength.toFixed(0)+'%</td></tr>';});
+      h+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:9.5px"><tr style="color:var(--dim);text-align:left"><th>Date</th><th>Sens</th><th>Cas</th><th>Entrée</th><th>Stop</th><th>Objectif</th><th>RR</th><th>Force</th><th>Résultat</th></tr>';
+      res.setups.forEach(function(s,i){var c2=s.side==='Achat'?'var(--green)':'var(--red)',oc=s.out.res==='cible'?'var(--green)':s.out.res==='stop'?'var(--red)':'var(--dim)';
+        h+='<tr style="cursor:pointer;border-top:1px solid var(--border)" onclick="dsdShow('+i+')"><td>'+s.t0+'</td><td style="color:'+c2+';font-weight:700">'+s.side+'</td><td>'+s.cas+'</td><td>'+s.entry.toFixed(5)+'</td><td>'+s.sl.toFixed(5)+'</td><td>'+s.tp.toFixed(5)+'</td><td>'+s.rr.toFixed(2)+'</td><td>'+s.strength.toFixed(0)+'%</td><td style="color:'+oc+';font-weight:700">'+(s.out.res==='cible'?'+'+s.out.r.toFixed(2)+' R':s.out.res==='stop'?'-1 R':'en cours')+'</td></tr>';});
       h+='</table></div>';
     }else h+='<div style="font-size:10px;color:var(--dim);padding:10px 0">Aucun setup complet sur cette période.</div>';
     var rj=Object.keys(res.rejected).map(function(k){return k.replace(/_/g,' ')+' : '+res.rejected[k];});
@@ -9119,7 +9162,7 @@ function renderPTL_DS(){
   h+='<select id="dsd-pair" style="background:var(--s2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px">'+DS_PAIRS_MAJOR.map(function(p){return '<option>'+p+'</option>';}).join('')+'</select>';
   h+='<select id="dsd-tf" style="background:var(--s2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px"><option value="30min">M30</option><option value="45min">M45</option><option value="1h">H1</option><option value="2h">H2</option><option value="4h">H4</option></select>';
   h+='<input id="dsd-end" placeholder="jusqu\'au AAAA-MM-JJ (facultatif)" style="background:var(--s2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px;width:210px">';
-  h+='<button onclick="dsdRun()" style="background:var(--gold);color:#000;border:none;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer">Détecter</button>';
+  h+='<select id="dsd-pages" title="Profondeur d\'historique" style="background:var(--s2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px"><option value="1">1 page (≈5000 bougies)</option><option value="2">2 pages</option><option value="3">3 pages</option><option value="4">4 pages</option></select>'+'<button onclick="dsdRun()" style="background:var(--gold);color:#000;border:none;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer">Détecter</button>';
   h+='</div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:9px;color:var(--dim);margin-bottom:8px"><label><input type="checkbox" id="dsd-hours" checked> Entrées 8h-21h (Paris)</label><label><input type="checkbox" id="dsd-march" checked> Exclure mars</label></div>';
   h+='<details style="font-size:9px;color:var(--dim);margin-bottom:8px"><summary style="cursor:pointer">Réglages des seuils flous</summary><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">';
