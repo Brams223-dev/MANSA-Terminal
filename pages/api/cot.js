@@ -20,11 +20,13 @@ export default async function handler(req, res) {
 const FOREX_MAP = {
   'EURO FX - CHICAGO MERCANTILE EXCHANGE':            'EUR',
   'BRITISH POUND STERLING - CHICAGO MERCANTILE EXCHANGE': 'GBP',
+  'BRITISH POUND - CHICAGO MERCANTILE EXCHANGE':          'GBP',
   'JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE':       'JPY',
   'SWISS FRANC - CHICAGO MERCANTILE EXCHANGE':        'CHF',
   'CANADIAN DOLLAR - CHICAGO MERCANTILE EXCHANGE':    'CAD',
   'AUSTRALIAN DOLLAR - CHICAGO MERCANTILE EXCHANGE':  'AUD',
   'NEW ZEALAND DOLLAR - CHICAGO MERCANTILE EXCHANGE': 'NZD',
+  'NZ DOLLAR - CHICAGO MERCANTILE EXCHANGE':          'NZD',
 }
 
 async function fetchCOT() {
@@ -34,7 +36,7 @@ async function fetchCOT() {
     `https://publicreporting.cftc.gov/resource/6dca-aqww.json` +
     `?$where=market_and_exchange_names IN(${markets})` +
     `&$order=report_date_as_yyyy_mm_dd DESC` +
-    `&$limit=56` // 7 devises × 8 semaines
+    `&$limit=80` // 7 devises × 8 semaines (+ marge)
 
   const resp = await fetch(url, {
     headers: { 'Accept': 'application/json' },

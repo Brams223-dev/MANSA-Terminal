@@ -25,7 +25,10 @@ const PREFIX = [
   ['CANADIAN DOLLAR - CHICAGO', 'CAD'],
   ['AUSTRALIAN DOLLAR - CHICAGO', 'AUD'],
   ['NEW ZEALAND DOLLAR - CHICAGO', 'NZD'],
+  ['NZ DOLLAR - CHICAGO', 'NZD'],
   ['U.S. DOLLAR INDEX - ICE', 'USD'],
+  ['USD INDEX - ICE', 'USD'],
+  ['DOLLAR INDEX - ICE', 'USD'],
 ]
 const DATASETS = ['gpe5-46if', 'yw9f-hn96'] // TFF futures seuls, puis futures + options
 
@@ -35,7 +38,7 @@ async function fetchBanks() {
   for (const id of DATASETS) {
     const url = `https://publicreporting.cftc.gov/resource/${id}.json` +
       `?$where=${encodeURIComponent(like)}` +
-      `&$order=report_date_as_yyyy_mm_dd DESC&$limit=120`
+      `&$order=report_date_as_yyyy_mm_dd DESC&$limit=400`
     try {
       const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) })
       if (!r.ok) { lastErr = `CFTC HTTP ${r.status}`; continue }

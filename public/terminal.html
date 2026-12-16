@@ -8491,13 +8491,14 @@ function renderSM_COT(){
   return h;
 }
 
-var BANKS_FLOW={state:'idle',data:null,err:''};
+var BANKS_FLOW={state:'idle',data:null,err:'',at:null};
+setInterval(function(){try{if(typeof SM_TAB!=='undefined'&&SM_TAB==='banks'&&BANKS_FLOW.state==='ok'){BANKS_FLOW.state='idle';showSMTab('banks');}}catch(e){}},30*60*1000);
 function loadBanksFlow(){
   if(BANKS_FLOW.state==='loading')return;
   BANKS_FLOW.state='loading';
   fetch('/api/banks-flow').then(function(r){return r.json();}).then(function(j){
     if(!j||!j.ok||!j.data)throw new Error((j&&j.error)||'Réponse vide');
-    BANKS_FLOW.data=j.data;BANKS_FLOW.state='ok';
+    BANKS_FLOW.data=j.data;BANKS_FLOW.state='ok';BANKS_FLOW.at=new Date();
   }).catch(function(e){BANKS_FLOW.state='err';BANKS_FLOW.err=String(e.message||e);})
   .then(function(){try{if(SM_TAB==='banks'&&document.getElementById('sm-tab-content'))showSMTab('banks');}catch(e){}});
 }
@@ -8563,7 +8564,7 @@ function renderSM_Banks(){
   });
   h+='</tbody></table></div>';
   h+='<div style="font-size:8.5px;color:var(--dim);line-height:1.8;margin-bottom:14px;padding:10px 12px;background:rgba(200,160,60,.04);border:1px solid rgba(200,160,60,.12);border-radius:6px">';
-  h+='<strong style="color:var(--gold)">Comment lire :</strong> les banques (Dealers) sont souvent <strong>de l\'autre côté</strong> des fonds : quand les spéculatifs sont très acheteurs, les dealers sont vendeurs en face, et inversement. « Entrées / Sorties » compare leur position nette à celle de la semaine précédente. <strong>Position en contrats futures CME</strong> ; le dollar (USD) est mesuré avec le contrat Dollar Index. Dernier rapport : positions du '+(lastDate?fmtDay(lastDate):'—')+'.';
+  h+='<strong style="color:var(--gold)">Comment lire :</strong> les banques (Dealers) sont souvent <strong>de l\'autre côté</strong> des fonds : quand les spéculatifs sont très acheteurs, les dealers sont vendeurs en face, et inversement. « Entrées / Sorties » compare leur position nette à celle de la semaine précédente. <strong>Position en contrats futures CME</strong> ; le dollar (USD) est mesuré avec le contrat Dollar Index. Dernier rapport : positions du '+(lastDate?fmtDay(lastDate):'—')+'. <span style="color:var(--text)">Actualisé à '+(BANKS_FLOW.at?BANKS_FLOW.at.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—')+'</span> (vérification automatique toutes les 30 min) · <span style="cursor:pointer;color:var(--gold);text-decoration:underline" onclick="BANKS_FLOW.state=\'idle\';showSMTab(\'banks\')">↻ Actualiser</span>';
   h+='</div>';
   /* Historique 8 semaines */
   h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin:4px 0 8px">📅 HISTORIQUE — 8 DERNIÈRES SEMAINES (jour par jour)</div>';
