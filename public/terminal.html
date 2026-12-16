@@ -12690,28 +12690,25 @@ function gl(terme, affichage){
 
 /* ── TICKER BAND JS V22 ── */
 var TICKER_DATA = [
-  {sym:'EUR/USD', price:1.0842, chg:+0.12},
-  {sym:'GBP/USD', price:1.2971, chg:-0.08},
-  {sym:'USD/JPY', price:153.48, chg:+0.22},
-  {sym:'XAU/USD', price:2718.5, chg:+0.41},
-  {sym:'BTC/USD', price:68420,  chg:+1.84},
-  {sym:'ETH/USD', price:2641,   chg:+0.93},
-  {sym:'US500',   price:5842,   chg:+0.31},
-  {sym:'NAS100',  price:20180,  chg:+0.47},
-  {sym:'GER40',   price:19341,  chg:-0.14},
-  {sym:'DXY',     price:104.32, chg:-0.09},
-  {sym:'EUR/GBP', price:0.8356, chg:+0.06},
-  {sym:'GBP/JPY', price:199.14, chg:+0.18},
-  {sym:'USD/CHF', price:0.8892, chg:-0.05},
-  {sym:'AUD/USD', price:0.6621, chg:+0.07},
-  {sym:'USOIL',   price:71.84,  chg:-0.32},
-  {sym:'XAG/USD', price:34.12,  chg:+0.88},
+  /* Valeurs initiales sans prix : le ticker n'affiche que des prix réels (TwelveData / CoinGecko) */
+  {sym:'EUR/USD', price:0, chg:0},
+  {sym:'GBP/USD', price:0, chg:0},
+  {sym:'USD/JPY', price:0, chg:0},
+  {sym:'XAU/USD', price:0, chg:0},
+  {sym:'BTC/USD', price:0, chg:0},
+  {sym:'ETH/USD', price:0, chg:0},
+  {sym:'EUR/GBP', price:0, chg:0},
+  {sym:'GBP/JPY', price:0, chg:0},
+  {sym:'USD/CHF', price:0, chg:0},
+  {sym:'AUD/USD', price:0, chg:0},
 ];
 
 function buildTicker(){
   var inner = document.getElementById('ticker-inner');
   if(!inner) return;
-  var items = TICKER_DATA.concat(TICKER_DATA); // double pour boucle fluide
+  var live = TICKER_DATA.filter(function(d){return d.live;});
+  if(!live.length){inner.innerHTML='<div class="tick-item"><span class="tick-sym">Prix réels en cours de chargement…</span></div>';return;}
+  var items = live.concat(live); // double pour boucle fluide
   var h = '';
   items.forEach(function(d){
     var cls = d.chg>0?'up':d.chg<0?'dn':'flat';
@@ -13321,6 +13318,7 @@ var _LIVE_PAIRS=[
 function fetchLivePrices(){
   var now=Date.now();
   /* Alpha Vantage free = 25 calls/day — refresh toutes les 2h max */
+  if(window.RT_OK)return; /* prix temps réel déjà actifs */
   if(now-_liveLastFetch<7200000)return;
   _liveLastFetch=now;
   var indicator=document.getElementById('live-price-indicator');
@@ -13356,6 +13354,79 @@ function fetchLivePrices(){
 setTimeout(fetchLivePrices, 2000);
 /* Refresh auto toutes les 2h */
 setInterval(fetchLivePrices, 7200000);
+
+/* ══ PRIX TEMPS RÉEL (TwelveData via /api/prices + CoinGecko) — rafraîchi automatiquement ══ */
+window.RT_OK=false;
+var RT_LAST=null;
+function rtSetTicker(sym,price,chg){
+  var d=TICKER_DATA.find(function(x){return x.sym===sym;});
+  if(d&&isFinite(price)&&price>0){d.price=price;d.chg=isFinite(chg)?chg:0;d.live=true;}
+}
+function rtApply(prices){
+  var any=false,open=false;
+  Object.keys(prices).forEach(function(sym){
+    var q=prices[sym];any=true;if(q.open)open=true;
+    rtSetTicker(sym,q.price,q.chg);
+    var fx=FX.find(function(f){return f.p===sym;});
+    if(fx){
+      var pip=sym==='XAU/USD'?0.1:(sym.indexOf('JPY')>-1?0.01:0.0001),half=(fx.sp||1)*pip/2,dec=sym==='XAU/USD'?2:(sym.indexOf('JPY')>-1?3:5);
+      fx.b=(q.price-half).toFixed(dec);fx.a=(q.price+half).toFixed(dec);fx.ch=q.chg;fx.live=true;
+    }
+  });
+  var P=function(s){return prices[s]&&prices[s].price;},C=function(s){return prices[s]?prices[s].chg:0;};
+  if(P('EUR/USD')&&P('GBP/USD'))rtSetTicker('EUR/GBP',P('EUR/USD')/P('GBP/USD'),C('EUR/USD')-C('GBP/USD'));
+  if(P('GBP/USD')&&P('USD/JPY'))rtSetTicker('GBP/JPY',P('GBP/USD')*P('USD/JPY'),C('GBP/USD')+C('USD/JPY'));
+  return {any:any,open:open};
+}
+function rtCrypto(){
+  try{
+    if(typeof _cgData==='undefined'||!_cgData)return;
+    if(_cgData.bitcoin&&_cgData.bitcoin.usd)rtSetTicker('BTC/USD',_cgData.bitcoin.usd,_cgData.bitcoin.usd_24h_change);
+    if(_cgData.ethereum&&_cgData.ethereum.usd)rtSetTicker('ETH/USD',_cgData.ethereum.usd,_cgData.ethereum.usd_24h_change);
+  }catch(e){}
+}
+function rtIndicator(txt,col){var el=document.getElementById('live-price-indicator');if(el){el.textContent=txt;el.style.color=col;}}
+function rtRefresh(){
+  if(document.hidden)return;
+  rtCrypto();
+  fetch('/api/prices').then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!j.prices)throw new Error((j&&j.error)||'vide');
+    var r=rtApply(j.prices);window.RT_OK=r.any;RT_LAST=new Date();
+    rtIndicator((r.open?'● LIVE ':'● MARCHÉ FERMÉ ')+RT_LAST.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),r.open?'var(--green)':'var(--gold)');
+    buildTicker();
+    try{if(typeof renderFXScan==='function')renderFXScan();}catch(e){}
+  }).catch(function(e){
+    rtCrypto();buildTicker();
+    rtIndicator('○ prix indisponibles',  'var(--red)');
+  });
+}
+setTimeout(rtRefresh,2500);
+setInterval(rtRefresh,60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)rtRefresh();});
+/* Données institutionnelles : se rafraîchissent seules */
+setInterval(function(){try{if(!document.hidden&&typeof loadRealCOT==='function')loadRealCOT();}catch(e){}},2*3600*1000);
+
+/* ══ NOUVELLE VERSION DU TERMINAL — détection automatique ══ */
+(function(){
+  var base=null;
+  function sig(){return fetch(location.pathname.split('?')[0],{method:'HEAD',cache:'no-store'}).then(function(r){return (r.headers.get('etag')||'')+'|'+(r.headers.get('last-modified')||'');});}
+  function check(){
+    sig().then(function(v){
+      if(!v||v==='|')return;
+      if(base===null){base=v;return;}
+      if(v!==base){
+        if(document.hidden){location.reload();return;}
+        if(document.getElementById('mansa-upd'))return;
+        var b=document.createElement('div');b.id='mansa-upd';
+        b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0e0e12;border:1px solid var(--gold);color:var(--text);padding:10px 16px;border-radius:8px;font-size:11px;box-shadow:0 6px 24px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center';
+        b.innerHTML='🔄 Nouvelle version du terminal disponible <button style="background:var(--gold);color:#000;border:none;border-radius:5px;padding:5px 12px;font-weight:700;cursor:pointer" onclick="location.reload()">Mettre à jour</button>';
+        document.body.appendChild(b);
+      }
+    }).catch(function(){});
+  }
+  setTimeout(check,3000);setInterval(check,300000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+})();
 </script>
 
 <!-- ═══════════════════════════════════════════════════
