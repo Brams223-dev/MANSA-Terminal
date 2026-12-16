@@ -9006,7 +9006,7 @@ function renderPTL_DS(){
   var h='';
   h+='<div style="background:linear-gradient(135deg,rgba(200,160,60,.08) 0%,var(--s1) 100%);border:1px solid rgba(200,160,60,.25);border-radius:10px;padding:16px 18px;margin-bottom:14px">';
   h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--gold2);margin-bottom:6px">🏗️ STRUCTURE PROTOCOL</div>';
-  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Identifier une <strong style="color:var(--text)">structure D1 externe</strong> (range ou tendance) et une <strong style="color:var(--text)">structure H4 interne</strong> dans le même sens. La confluence des deux timeframes + force des devises = entrée de haute probabilité.</div>';
+  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Identifier une <strong style="color:var(--text)">structure 1</strong> (tendance initiale) puis une <strong style="color:var(--text)">structure 2</strong> (le mouvement hésite), sur <strong style="color:var(--text)">une même unité de temps entre M30 et H4</strong>. Cassure confirmée en clôture, prix du bon côté de l\'EMA 100, bougie d\'entrée à 50 % de force minimum. La force des devises, le COT et la saisonnalité servent de contexte.</div>';
   h+='</div>';
 
   /* ── LIVE SCANNER DS ── */
@@ -9066,11 +9066,11 @@ function renderPTL_DS(){
     {l:'Force devises alignée (écart ≥ 15 pts)',sub:'Onglet Force Devises → Forte base / Faible quote'},
     {l:'COT institutionnel dans le sens',sub:'Hedge funds longs (long) ou shorts (short)'},
     {l:'DMX extrême contrarien ≤ 30%',sub:'Retail sous-pondéré = institutionnels accumulent'},
-    {l:'Structure D1 clairement définie',sub:'Range borné ou tendance HH/HL (bull) / LH/LL (bear)'},
-    {l:'Structure H4 dans le sens du D1',sub:'Mini-structure interne alignée sur la macro'},
-    {l:'Zone de liquidité H4 identifiée',sub:'Creux/sommet H4 précédent à casser'},
-    {l:'Saisonnalité favorable (mois en cours)',sub:'Historique saisonnier favorable à la direction'},
-    {l:'Ratio R/R ≥ 2.5 (objectif 4.5+)',sub:'SL sous dernier bas H4 · TP prochain niveau D1'},
+    {l:'Structure 1 : tendance initiale claire (Dow)',sub:'Achat : bas plus bas et hauts plus bas · Vente : l\'inverse'},
+    {l:'Structure 2 développée, même unité de temps',sub:'M30 à H4 · durée et amplitude suffisantes face à la structure 1'},
+    {l:'Cassure confirmée en clôture, EMA 100 du bon côté',sub:'Clôture au-delà de la marge · bougie ≥ 50 % de force, sans doji'},
+    {l:'Saisonnalité favorable (mois en cours)',sub:'Pas de trade en mars · aucune entrée entre 21h et 8h'},
+    {l:'Ratio R/R ≥ 2.5 (objectif 4.5+)',sub:'SL sous dernier bas structurel et EMA 100 · TP sur la clôture de la bougie d\'origine'},
   ],'var(--gold)');
   h+='</div>';
   /* Paires optimales */
@@ -9105,10 +9105,10 @@ function renderPTL_DS(){
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:12px">';
   h+='<div style="font-family:var(--fd);font-size:10px;color:var(--gold2);margin-bottom:12px">⏱️ PROCESS TOP-DOWN STRUCTURE PROTOCOL</div>';
   [
-    {tf:'📅 W1/M',role:'Biais global',act:'COT + Saisonnalité → direction macro'},
-    {tf:'📆 D1',role:'Structure externe',act:'Range ou tendance principale · Zones liquidité D1'},
-    {tf:'⏰ H4',role:'Structure interne',act:'Mini-structure dans le sens D1 · Point d\'intérêt H4'},
-    {tf:'⏱ H1',role:'Entrée & timing',act:'Break structure interne → entrée · SL sous dernier bas H4'},
+    {tf:'📅 W1/M',role:'Contexte (pas un filtre)',act:'COT + Saisonnalité → direction générale, jamais pour remplacer la structure'},
+    {tf:'⏰ M30 → H4',role:'Structure 1',act:'Tendance initiale (théorie de Dow) · une seule unité de temps pour tout le trade'},
+    {tf:'⏰ Même UT',role:'Structure 2',act:'Consolidation développée · zone psychologique · EMA 100 du bon côté'},
+    {tf:'⏱ Même UT',role:'Entrée & gestion',act:'Clôture au-delà de la marge · bougie ≥ 50 % sans doji · SL · TP à l\'origine · RR ≥ 2,5'},
   ].forEach(function(s){
     h+='<div style="display:flex;gap:12px;margin-bottom:7px;padding:8px 10px;background:var(--s2);border-radius:5px">'
       +'<div style="font-size:9px;font-weight:700;color:var(--gold);min-width:72px;flex-shrink:0">'+s.tf+' <span style="color:var(--dim);font-weight:400">'+s.role+'</span></div>'
@@ -9121,12 +9121,12 @@ function renderPTL_DS(){
   h+='<div style="font-family:var(--fd);font-size:10px;color:var(--green);margin-bottom:10px">💰 GESTION PTL — RÈGLES D\'OR</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
   [
-    {l:'Risque / Trade',v:'1% std · 2% setup 🔥'},
-    {l:'R/R minimum',v:'2.5 · Objectif 4.5–7+'},
-    {l:'Entrée optimale',v:'40% du mvt · cible 5%'},
-    {l:'SL placement',v:'Sous dernier bas H4'},
-    {l:'Pyramiding',v:'Ajout si +1R validé'},
-    {l:'Max exposition',v:'3 positions · 6% total'},
+    {l:'Risque / Trade',v:'1 % fixe · jamais modifié'},
+    {l:'R/R minimum',v:'2.5 · sous 2.5 = avorté'},
+    {l:'Entrée',v:'Clôture de cassure · pullback si manquée'},
+    {l:'SL placement',v:'Sous dernier bas + EMA 100'},
+    {l:'Clôture partielle',v:'Aucune (non testée)'},
+    {l:'Plafonds de risque',v:'2 %/jour · 4 %/semaine · 12 %/mois'},
   ].forEach(function(r){
     h+='<div style="background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:8px 10px">'
       +'<div style="color:var(--dim);font-size:8px;margin-bottom:3px">'+r.l+'</div>'
@@ -9895,7 +9895,7 @@ function renderCommunity(){
   h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:14px">⚡ LES 3 STRATÉGIES PTL</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">';
   [
-    {icon:'🏗️',name:'Structure Protocol',aka:'M30 → D1',desc:'Confluence de structures de marché HTF/LTF avec confirmation Smart Money. Structure externe D1 + structure interne H4 dans le même sens. R/R minimum 2.5, objectif 4.5 à 7+.',risk:'1%',rr:'2.5 → 7+',tf:'M30 · H1 · H4 · D1'},
+    {icon:'🏗️',name:'Structure Protocol',aka:'M30 → H4',desc:'Confluence de structures de marché HTF/LTF avec confirmation Smart Money. Structure externe D1 + structure interne H4 dans le même sens. R/R minimum 2.5, objectif 4.5 à 7+.',risk:'1%',rr:'2.5 → 7+',tf:'M30 · H1 · H4 · D1'},
     {icon:'🌊',name:'Multi TF Ichimoku',aka:'M15 → D1',desc:'Lecture du nuage Ichimoku sur 4 timeframes simultanément. Signal idéal = alignement complet du Kumo. Entrée TK cross + confirmation Kijun HTF.',risk:'1-2%',rr:'3 → 6+',tf:'M15 · H1 · H4 · D1'},
     {icon:'📈',name:'Swing Action Market',aka:'H1 · H4 · D1 · Weekly',desc:'Trades swing multi-semaines avec 3 entrées progressives (pyramiding) pour capitaliser sur les tendances institutionnelles de fond.',risk:'1% × 3',rr:'4 → 10+',tf:'H1 · H4 · D1 · W1'},
   ].forEach(function(s){
@@ -10537,21 +10537,21 @@ var PTL_CHECKLISTS = {
     label: '🔴 Structure Protocol',
     color: '#ff4466',
     items: [
-      { id:'crit-1', name:'2 structures identifiées (H8+M30)' },
-      { id:'crit-2', name:'Zone de cassure claire' },
-      { id:'crit-3', name:'MA100 plate ou dans le sens' },
-      { id:'crit-4', name:'Pas d\'annonce macro dans 24h' },
-      { id:'crit-5', name:'Zone de danger évitée' },
-      { id:'crit-6', name:'RR ≥ 2.5 possible' }
+      { id:'crit-1', name:'Structure 1 : tendance initiale (Dow)' },
+      { id:'crit-2', name:'Structure 2 développée, même unité de temps' },
+      { id:'crit-3', name:'Cassure confirmée en clôture (marge)' },
+      { id:'crit-4', name:'EMA 100 du bon côté + bougie ≥ 50 %, sans doji' },
+      { id:'crit-5', name:'Pas d\'annonce majeure ±30 min · hors mars · 8h-21h' },
+      { id:'crit-6', name:'RR ≥ 2.5 (TP à l\'origine de la structure 1)' }
     ],
-    rules: 'STRATÉGIE : Structure Protocol (Forex/Matières premières)\n'
+    rules: 'STRATÉGIE : Structure Protocol (Forex, M30 à H4)\n'
       + 'RÈGLES OBLIGATOIRES :\n'
-      + '1. 2 structures graphiques identifiées (H8 macro + M30 micro)\n'
-      + '2. Zone de cassure avec confirmation de bougie\n'
-      + '3. MA100 plate ou alignée dans le sens du trade\n'
-      + '4. Aucune annonce macroéconomique majeure dans les 24h\n'
-      + '5. Zone de danger évitée (zone d\'approvisionnement/demande forte)\n'
-      + '6. RR minimum 2.5:1\n'
+      + '1. Structure 1 : tendance initiale selon Dow (bas plus bas et hauts plus bas pour un achat)\n'
+      + '2. Structure 2 développée en durée et amplitude, sur la même unité de temps\n'
+      + '3. Clôture au-delà de la zone avec marge (et de la ligne de tendance en cas de deux structures en une)\n'
+      + '4. Prix du bon côté de l\'EMA 100 ; bougie d\'entrée avec au moins 50 % de force, aucun doji\n'
+      + '5. Aucune position 30 min avant/après une annonce majeure, pas de trade en mars, aucune entrée entre 21h et 8h\n'
+      + '6. RR minimum 2.5 : stop sous le dernier bas et l\'EMA 100, TP sur la clôture de la bougie d\'origine\n'
       + 'VÉRIFIER ces 6 critères dans ton analyse checklist.',
     rrMin: '2.5:1'
   },
