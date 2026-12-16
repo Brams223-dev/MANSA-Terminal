@@ -9,7 +9,7 @@ const UA = 'MansaTerminal/1.0 (processtradinglife@gmail.com)'
 
 // Mots-clés cherchés dans le nom de l'émetteur (ETF liés or / dollar / indices / devises / taux)
 const TARGETS = [
-  ['OR', ['SPDR GOLD', 'ISHARES GOLD', 'GRAYSCALE', 'SPROTT PHYSICAL GOLD', 'ABRDN PHYSICAL GOLD']],
+  ['OR', ['SPDR GOLD', 'ISHARES GOLD', 'SPROTT PHYSICAL GOLD', 'ABRDN PHYSICAL GOLD']],
   ['S&P 500', ['SPDR S&P 500', 'ISHARES CORE S&P 500', 'VANGUARD S&P 500']],
   ['NASDAQ 100', ['INVESCO QQQ', 'POWERSHARES QQQ']],
   ['DOLLAR US', ['INVESCO DB US DOLLAR', 'UUP']],
