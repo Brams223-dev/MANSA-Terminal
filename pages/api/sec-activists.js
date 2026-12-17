@@ -37,6 +37,11 @@ function parse(xml, kind) {
 }
 
 export default async function handler(req, res) {
+  if (req.query.probe) {
+    const u = String(req.query.probe)
+    if (!/^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d+\/[\w.-]+$/.test(u)) return res.status(400).json({ ok: false, error: 'url refusée' })
+    try { const x = await get(u); return res.status(200).json({ ok: true, len: x.length, head: x.slice(0, Number(req.query.n) || 6000) }) } catch (e) { return res.status(200).json({ ok: false, error: String(e.message || e) }) }
+  }
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800')
   try {
     const base = 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&company=&dateb=&owner=include&start=0&count=60&output=atom&type='
