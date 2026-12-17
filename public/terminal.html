@@ -8426,6 +8426,7 @@ function renderSmartMoney(){
     +'<div class="pill on" onclick="showSMTab(\'dmx\')">📊 DMX Retail</div>'
     +'<div class="pill" onclick="showSMTab(\'cot\')">📋 COT CFTC</div>'
     +'<div class="pill" onclick="showSMTab(\'banks\')">🏦 Banques</div>'
+    +'<div class="pill" onclick="showSMTab(\'f13r\')">🎯 Radar</div>'
     +'<div class="pill" onclick="showSMTab(\'f13\')">🏛️ Institutions 13F</div>'
     +'<div class="pill" onclick="showSMTab(\'dark\')">🌑 '+gl('Dark Pool','Dark Pool')+'</div>'
     +'<div class="pill" onclick="showSMTab(\'cb\')">🏛️ Banques Centrales</div>'
@@ -8442,13 +8443,14 @@ var SM_TAB='dmx';
 function showSMTab(tab){
   SM_TAB=tab;
   var pills=document.querySelectorAll('#sm-pills .pill');
-  var tabs=['dmx','cot','banks','f13','dark','cb','whale','news','l2'];
+  var tabs=['dmx','cot','banks','f13r','f13','dark','cb','whale','news','l2'];
   pills.forEach(function(p,i){p.classList.toggle('on',tabs[i]===tab);});
   var el=document.getElementById('sm-tab-content');
   if(!el)return;
   if(tab==='dmx')   el.innerHTML=renderSM_DMX();
   if(tab==='cot')   el.innerHTML=renderSM_COT();
   if(tab==='banks') el.innerHTML=renderSM_Banks();
+  if(tab==='f13r'){el.innerHTML=renderSM_Radar();}
   if(tab==='f13'){el.innerHTML=renderSM_13F();f13Post();}
   if(tab==='dark')  el.innerHTML=renderSM_Dark();
   if(tab==='cb')    el.innerHTML=renderSM_CB();
@@ -8695,11 +8697,13 @@ function f13Load(cik){
   fetch('/api/inst13f?cik='+cik).then(function(r){return r.json();}).then(function(j){
     if(j&&j.ok){F13.data[cik]=j;delete F13.err[cik];}else{F13.err[cik]=(j&&j.error)||'erreur';}
   }).catch(function(e){F13.err[cik]=String(e&&e.message||e);})
-  .then(function(){delete F13.busy[cik];try{if(SM_TAB==='f13'&&document.getElementById('sm-tab-content')&&!F13.sel)showSMTab('f13');}catch(e){}});
+  .then(function(){delete F13.busy[cik];try{if(!document.getElementById('sm-tab-content'))return;if(SM_TAB==='f13'&&!F13.sel)showSMTab('f13');else if(SM_TAB==='f13r')f13RadarSoon();}catch(e){}});
 }
 function f13Retry(cik){delete F13.err[cik];delete F13.data[cik];delete F13.queued[cik];f13Load(cik);showSMTab('f13');}
 function f13Members(){var o=[];F13_GROUPS.forEach(function(g,gi){if(F13.cat===-1||F13.cat===gi)g[3].forEach(function(x){o.push({n:x[0],c:x[1],f:x[2],gi:gi});});});return o;}
 function f13Ensure(){f13Members().forEach(function(m,k){if(F13.queued[m.c])return;F13.queued[m.c]=1;setTimeout(function(){f13Load(m.c);},k*300);});}
+function f13EnsureAll(){var k=0;F13_GROUPS.forEach(function(g){g[3].forEach(function(x){if(F13.queued[x[1]])return;F13.queued[x[1]]=1;setTimeout(function(){f13Load(x[1]);},(k++)*300);});});}
+function f13RadarSoon(){if(F13.rt)return;F13.rt=setTimeout(function(){F13.rt=null;if(SM_TAB==='f13r'&&document.getElementById('sm-tab-content'))document.getElementById('sm-tab-content').innerHTML=renderSM_Radar();},900);}
 function f13Cat(i){F13.cat=i;F13.sel=null;showSMTab('f13');}
 function f13Open(cik){F13.sel=cik;showSMTab('f13');}
 function f13Close(){F13.sel=null;showSMTab('f13');}
@@ -8729,7 +8733,7 @@ function f13Row(o,v,col,i,mx,tot){
 function f13Radar(title,sub,idxs){
   var r=f13Stocks(idxs),tot=idxs.reduce(function(t,gi){return t+F13_GROUPS[gi][3].length;},0);
   var h='<div class="f13-radar"><h3>'+title+'</h3><p>'+sub+'</p>';
-  if(!r.n){return h+'<div style="font-size:9px;color:var(--dim)">Pas encore de données : clique sur « Tous » pour charger les acteurs.</div></div>';}
+  if(!r.n){return h+'<div style="font-size:9px;color:var(--dim)">Chargement des dépôts SEC en cours…</div></div>';}
   var buy=r.list.filter(function(o){return o.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,5);
   var sell=r.list.filter(function(o){return o.s>0;}).sort(function(a,b){return b.s-a.s;}).slice(0,5);
   h+='<div style="font-size:8.5px;color:var(--gold2);margin-bottom:10px">'+r.n+' acteur'+(r.n>1?'s':'')+' chargé'+(r.n>1?'s':'')+' sur '+tot+' · chaque chiffre = nombre d\'acteurs qui ont bougé cette action</div><div class="f13-cols">';
@@ -8756,12 +8760,10 @@ function renderSM_13F(){
     +'<div class="f13-stat"><div class="n" style="color:'+(bShare>=50?'var(--green)':'var(--red)')+'"><span class="f13-cnt" data-k="p" data-v="'+bShare+'" data-f="pct">0</span></div><div class="l">PART D\'ACHATS</div></div>'
     +'<div class="f13-stat"><div class="n" style="font-size:15px;padding-top:4px">'+(lastF?f13Date(lastF):'—')+'</div><div class="l">DERNIÈRE MISE À JOUR</div></div>'
     +'</div>'
-    +'<div class="f13-note"><b>Comment lire cette page en 3 étapes :</b><br>① Choisis un groupe ci-dessous (ex. « Hedge funds ») et clique sur « Tous » pour tout charger.<br>② Regarde les deux radars : <b>▲ ce qu\'ils achètent</b> et <b>▼ ce qu\'ils vendent</b>.<br>③ Clique sur une carte pour voir le détail d\'un acteur.<br><span style="color:var(--dim)">Md$ = milliards de dollars · M$ = millions. Ce sont des photos du trimestre (jusqu\'à 45 jours de retard), pas du temps réel, et pas de forex au comptant.</span></div></div>';
+    +'<div class="f13-note"><b>Comment lire cette page en 2 étapes :</b><br>① Choisis un groupe ci-dessous (ex. « Hedge funds »).<br>② Clique sur une carte pour voir le détail d\'un acteur.<br>Tu veux juste l\'essentiel ? <a href="#" onclick="showSMTab(\'f13r\');return false" style="color:var(--gold2)">Ouvre l\'onglet 🎯 Radar ▸</a><br><span style="color:var(--dim)">Md$ = milliards de dollars · M$ = millions. Ce sont des photos du trimestre (jusqu\'à 45 jours de retard), pas du temps réel, et pas de forex au comptant.</span></div></div>';
   h+='<div class="f13-chips"><div class="f13-chip'+(F13.cat===-1?' on':'')+'" onclick="f13Cat(-1)">Tous ('+all.length+')</div>';
   F13_GROUPS.forEach(function(g,gi){h+='<div class="f13-chip'+(F13.cat===gi?' on':'')+'" onclick="f13Cat('+gi+')">'+g[1]+' '+g[0]+' ('+g[3].length+')</div>';});
   h+='</div>';
-  h+=f13Radar('🎯 Fonds actifs','Hedge funds et grands traders : ils choisissent eux-mêmes leurs positions. C\'est le signal le plus parlant.',[3,4]);
-  h+=f13Radar('🏦 Banques et grands gestionnaires','Banques US, internationales, françaises, BlackRock, Fidelity, Norges Bank. Une partie suit des indices : lecture moins directe.',[0,1,2,6]);
   h+='<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:8.5px;color:var(--dim);margin:0 0 10px"><span><span style="color:var(--green)">●</span> a acheté</span><span><span style="color:#5a5a76">●</span> inchangé</span><span><span style="color:var(--red)">●</span> a vendu</span><span>· la barre résume ses 10 plus gros titres depuis le trimestre précédent</span></div>';
   h+='<div class="f13-grid">';
   var idx=0;
@@ -8809,6 +8811,21 @@ function renderSM_13F(){
     h+='</div>';
   }
   h+='</div>';
+  return h;
+}
+function renderSM_Radar(){
+  f13EnsureAll();
+  var all=[];F13_GROUPS.forEach(function(g){g[3].forEach(function(x){all.push(x[1]);});});
+  var n=all.filter(function(c){return F13.data[c];}).length,er=all.filter(function(c){return F13.err[c];}).length,done=n+er,pc=Math.round(done/all.length*100);
+  var h='<div class="f13-wrap"><div class="f13-hero" style="padding-bottom:18px"><div class="f13-kick">SEC EDGAR · FORMULAIRE 13F · 100 % RÉEL</div>'
+    +'<h2 class="f13-h1" style="font-size:26px">🎯 Radar : <b>qui achète, qui vend</b></h2>'
+    +'<div class="f13-lead">Les gros acteurs (hedge funds, grands investisseurs, banques) ont-ils plutôt <strong style="color:var(--text)">acheté</strong> ou <strong style="color:var(--text)">vendu</strong> ce trimestre ? Chaque chiffre = le nombre d\'acteurs qui ont bougé la même action.</div>'
+    +'<div style="margin-top:12px;font-size:9px;color:var(--gold2)">'+(done<all.length?'Chargement des dépôts SEC : '+n+' / '+all.length+' acteurs lus…':'✔ '+n+' acteurs lus sur '+all.length+(er?' ('+er+' indisponible'+(er>1?'s':'')+')':''))+'</div>'
+    +'<div style="height:4px;border-radius:3px;background:var(--s2);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:var(--gold);transition:width .6s"></i></div>'
+    +'<div style="margin-top:10px;font-size:8.5px;color:var(--dim)">Photos du trimestre (jusqu\'à 45 jours de retard), pas du temps réel, et pas de forex au comptant. Les chiffres s\'affinent à mesure que les acteurs se chargent.</div></div>';
+  h+=f13Radar('🎯 Fonds actifs','Hedge funds et grands traders : ils choisissent eux-mêmes leurs positions. C\'est le signal le plus parlant.',[3,4]);
+  h+=f13Radar('🏦 Banques et grands gestionnaires','Banques US, internationales, françaises, BlackRock, Fidelity, Norges Bank. Une partie suit des indices : lecture moins directe.',[0,1,2,6]);
+  h+='<div style="margin:6px 0 20px"><div class="f13-chip" style="display:inline-block" onclick="showSMTab(\'f13\')">🏛️ Voir le détail des institutions ▸</div></div></div>';
   return h;
 }
 function f13Post(){
