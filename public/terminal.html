@@ -8427,6 +8427,7 @@ function renderSmartMoney(){
     +'<div class="pill" onclick="showSMTab(\'cot\')">📋 COT CFTC</div>'
     +'<div class="pill" onclick="showSMTab(\'banks\')">🏦 Banques</div>'
     +'<div class="pill" onclick="showSMTab(\'f13r\')">🎯 Radar</div>'
+    +'<div class="pill" onclick="showSMTab(\'f13n\')">⚡ Récent</div>'
     +'<div class="pill" onclick="showSMTab(\'f13\')">🏛️ Institutions 13F</div>'
     +'<div class="pill" onclick="showSMTab(\'dark\')">🌑 '+gl('Dark Pool','Dark Pool')+'</div>'
     +'<div class="pill" onclick="showSMTab(\'cb\')">🏛️ Banques Centrales</div>'
@@ -8443,7 +8444,7 @@ var SM_TAB='dmx';
 function showSMTab(tab){
   SM_TAB=tab;
   var pills=document.querySelectorAll('#sm-pills .pill');
-  var tabs=['dmx','cot','banks','f13r','f13','dark','cb','whale','news','l2'];
+  var tabs=['dmx','cot','banks','f13r','f13n','f13','dark','cb','whale','news','l2'];
   pills.forEach(function(p,i){p.classList.toggle('on',tabs[i]===tab);});
   var el=document.getElementById('sm-tab-content');
   if(!el)return;
@@ -8451,6 +8452,7 @@ function showSMTab(tab){
   if(tab==='cot')   el.innerHTML=renderSM_COT();
   if(tab==='banks') el.innerHTML=renderSM_Banks();
   if(tab==='f13r'){el.innerHTML=renderSM_Radar();}
+  if(tab==='f13n'){el.innerHTML=renderSM_Recent();}
   if(tab==='f13'){el.innerHTML=renderSM_13F();f13Post();}
   if(tab==='dark')  el.innerHTML=renderSM_Dark();
   if(tab==='cb')    el.innerHTML=renderSM_CB();
@@ -8829,6 +8831,63 @@ function renderSM_Radar(){
   h+=f13Radar('🎯 Fonds actifs','Hedge funds et grands traders : ils choisissent eux-mêmes leurs positions. C\'est le signal le plus parlant.',[3,4]);
   h+=f13Radar('🏦 Banques et grands gestionnaires','Banques US, internationales, françaises, BlackRock, Fidelity, Norges Bank. Une partie suit des indices : lecture moins directe.',[0,1,2,6]);
   h+='<div style="margin:6px 0 20px"><div class="f13-chip" style="display:inline-block" onclick="showSMTab(\'f13\')">🏛️ Voir le détail des institutions ▸</div></div></div>';
+  return h;
+}
+var INS={data:{},err:{},busy:{},queued:{},rt:null},ACT={data:null,err:null,busy:0};
+var INS_TK=['NVDA','AAPL','MSFT','AMZN','GOOGL','META','TSLA','AVGO','MU','AMD','NFLX','ORCL','JPM','GS','V','LLY','WMT','XOM'];
+var ACT_BIG=['MILLENNIUM','CITADEL','BLACKROCK','VANGUARD','JPMORGAN','GOLDMAN','MORGAN STANLEY','ELLIOTT','ICAHN','PERSHING','THIRD POINT','SOROS','BERKSHIRE','SHAW','TWO SIGMA','POINT72','BRIDGEWATER','RENAISSANCE','TIGER GLOBAL','COATUE','VIKING','AQR','UBS','BARCLAYS','DEUTSCHE','BNP','FIDELITY','STATE STREET','NORGES','DRUCKENMILLER','DUQUESNE','APPALOOSA','JANE STREET','SUSQUEHANNA','BANK OF AMERICA','CITIGROUP','WELLS FARGO','SABA','STARBOARD','TRIAN','VALUEACT','ENGINE CAPITAL'];
+function insTxt(x){return String(x==null?'':x).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/[<>"]/g,'');}
+function insSoon(){if(INS.rt)return;INS.rt=setTimeout(function(){INS.rt=null;var el=document.getElementById('sm-tab-content');if(SM_TAB==='f13n'&&el)el.innerHTML=renderSM_Recent();},900);}
+function insLoad(tk){
+  if(INS.busy[tk]||INS.data[tk]||INS.err[tk])return;INS.busy[tk]=1;
+  fetch('/api/insider?tk='+tk).then(function(r){return r.json();}).then(function(j){if(j&&j.ok)INS.data[tk]=j;else INS.err[tk]=(j&&j.error)||'erreur';}).catch(function(e){INS.err[tk]=String(e&&e.message||e);})
+  .then(function(){delete INS.busy[tk];if(SM_TAB==='f13n')insSoon();});
+}
+function actLoad(){
+  if(ACT.busy||ACT.data||ACT.err)return;ACT.busy=1;
+  fetch('/api/sec-activists').then(function(r){return r.json();}).then(function(j){if(j&&j.ok)ACT.data=j;else ACT.err=(j&&j.error)||'erreur';}).catch(function(e){ACT.err=String(e&&e.message||e);})
+  .then(function(){ACT.busy=0;if(SM_TAB==='f13n')insSoon();});
+}
+function insEnsure(){INS_TK.forEach(function(tk,k){if(INS.queued[tk])return;INS.queued[tk]=1;setTimeout(function(){insLoad(tk);},k*250);});actLoad();}
+function insRetry(){INS.err={};INS.queued={};ACT.err=null;showSMTab('f13n');}
+function renderSM_Recent(){
+  insEnsure();
+  var ok=INS_TK.filter(function(t){return INS.data[t];}),er=INS_TK.filter(function(t){return INS.err[t];}),done=ok.length+er.length,pc=Math.round(done/INS_TK.length*100);
+  var tx=[];ok.forEach(function(t){var d=INS.data[t];d.tx.forEach(function(x){tx.push({tk:t,co:d.company,date:x.date,who:insTxt(x.who),role:insTxt(x.role),code:x.code,sh:x.shares,px:x.price,val:x.value});});});
+  var buys=tx.filter(function(x){return x.code==='P';}),sells=tx.filter(function(x){return x.code==='S';});
+  var sumV=function(a){return a.reduce(function(t,x){return t+x.val;},0);};
+  var h='<div class="f13-wrap"><div class="f13-hero" style="padding-bottom:18px"><div class="f13-kick">SEC EDGAR · PUBLIÉ SOUS 2 À 5 JOURS · 100 % RÉEL</div>'
+    +'<h2 class="f13-h1" style="font-size:26px">⚡ Ce qui <b>bouge en ce moment</b></h2>'
+    +'<div class="f13-lead">Les dépôts 13F arrivent une fois par trimestre. Ici, deux sources de la SEC bien plus fraîches : ce que les <strong style="color:var(--text)">patrons</strong> font avec leurs propres actions, et les <strong style="color:var(--text)">gros investisseurs</strong> qui entrent ou sortent d\'une entreprise.</div>'
+    +'<div style="margin-top:12px;font-size:9px;color:var(--gold2)">'+(done<INS_TK.length?'Lecture des dépôts SEC : '+done+' / '+INS_TK.length+' entreprises…':'✔ '+ok.length+' grandes entreprises lues'+(er.length?' ('+er.length+' indisponible'+(er.length>1?'s':'')+' · <a href="#" onclick="insRetry();return false" style="color:var(--gold2)">↻ réessayer</a>)':''))+'</div>'
+    +'<div style="height:4px;border-radius:3px;background:var(--s2);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:var(--gold);transition:width .6s"></i></div></div>';
+  /* A : dirigeants */
+  h+='<div class="f13-radar"><h3>👔 Les patrons achètent ou vendent leur entreprise</h3><p>Dirigeants et administrateurs des 18 plus grosses entreprises suivies, 45 derniers jours (formulaire 4).</p>';
+  if(!ok.length){h+='<div style="font-size:9px;color:var(--dim)">Chargement des dépôts SEC en cours…</div>';}
+  else{
+    var vd=buys.length?'<b style="color:var(--green)">'+buys.length+' achat'+(buys.length>1?'s':'')+' de dirigeants</b> ('+f13Money(sumV(buys))+')':'<b style="color:var(--dim)">Aucun achat de dirigeant</b> sur ces entreprises';
+    h+='<div style="font-size:9px;line-height:1.7;margin-bottom:10px;padding:8px 10px;border-radius:6px;background:var(--s2)">'+vd+' · '+sells.length+' vente'+(sells.length>1?'s':'')+' ('+f13Money(sumV(sells))+').<br><span style="color:var(--dim)">Un <b style="color:var(--text)">achat</b> = le patron met son propre argent : signal fort. Une <b style="color:var(--text)">vente</b> est souvent banale (impôts, plan de vente automatique) : ne la sur-interprète pas.</span></div>';
+    var rows=tx.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||b.val-a.val;}).slice(0,14);
+    if(rows.length){h+='<table class="f13-tb"><tr><th>DATE</th><th>ENTREPRISE</th><th>QUI</th><th>ACTION</th><th>MONTANT</th></tr>';
+      rows.forEach(function(x){h+='<tr><td>'+f13Date(x.date)+'</td><td style="color:var(--text)">'+x.tk+'</td><td>'+x.who+(x.role?' <span style="color:var(--dim)">· '+x.role+'</span>':'')+'</td><td><span class="f13-pill '+(x.code==='P'?'b':'s')+'">'+(x.code==='P'?'▲ A acheté':'▼ A vendu')+'</span></td><td>'+f13Money(x.val)+'</td></tr>';});
+      h+='</table>';}
+    else h+='<div style="font-size:9px;color:var(--dim)">Aucune opération d\'achat ou de vente sur la période.</div>';
+  }
+  h+='</div>';
+  /* B : gros actionnaires */
+  h+='<div class="f13-radar"><h3>🏛️ Gros actionnaires qui entrent ou sortent</h3><p>Dès qu\'un investisseur dépasse 5 % d\'une entreprise, il doit le déclarer. <b style="color:var(--text)">13D</b> = il peut vouloir peser sur la direction. <b style="color:var(--text)">13G</b> = investisseur plus passif. Les noms connus sont marqués ⭐.</p>';
+  if(ACT.err)h+='<div style="font-size:9px;color:var(--red)">Source indisponible : '+insTxt(ACT.err)+' · <a href="#" onclick="insRetry();return false" style="color:var(--gold2)">↻ réessayer</a></div>';
+  else if(!ACT.data)h+='<div style="font-size:9px;color:var(--dim)">Chargement des dépôts SEC en cours…</div>';
+  else{
+    var all=(ACT.data.d||[]).concat(ACT.data.g||[]).map(function(o){var up=insTxt(o.filer).toUpperCase();o.big=ACT_BIG.some(function(k){return up.indexOf(k)>=0;});return o;});
+    all.sort(function(a,b){return (b.big?1:0)-(a.big?1:0)||(b.date||'').localeCompare(a.date||'');});
+    var rows2=all.slice(0,16);
+    h+='<table class="f13-tb"><tr><th>DATE</th><th>ENTREPRISE</th><th>INVESTISSEUR</th><th>TYPE</th></tr>';
+    rows2.forEach(function(o){var lk=/^https:\/\/www\.sec\.gov\//.test(o.link)?o.link:'#',nw=/\/A\b/.test(o.form);
+      h+='<tr><td>'+f13Date(o.date)+'</td><td style="color:var(--text)">'+insTxt(o.company)+'</td><td>'+(o.big?'⭐ ':'')+insTxt(o.filer)+'</td><td><a href="'+lk+'" target="_blank" rel="noopener" style="color:var(--gold2)">'+(o.kind==='D'?'13D':'13G')+(nw?' · mise à jour':' · nouveau')+' ▸</a></td></tr>';});
+    h+='</table><div style="margin-top:8px;font-size:8.5px;color:var(--dim)">« Nouveau » = premier dépôt de cet investisseur sur cette entreprise. « Mise à jour » = il a changé sa part (hausse ou baisse : ouvre le lien pour voir le détail). Beaucoup de petites sociétés apparaissent : c\'est normal.</div>';
+  }
+  h+='</div><div style="font-size:8.5px;color:var(--dim);margin:4px 0 20px">Sources : SEC EDGAR (formulaires 4, 13D, 13G). Ce n\'est pas du conseil en investissement. Les données sont publiques et réelles ; le délai légal est de 2 jours ouvrés (dirigeants) et de 5 jours ouvrés (13D).</div></div>';
   return h;
 }
 function f13Post(){
