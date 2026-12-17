@@ -8668,7 +8668,7 @@ function f13Nice(n){
   n=String(n);
   if(/^STATE STR SPDR S&P 500/i.test(n))return 'SPDR S&P 500 (SPY)';
   if(/INVESCO QQQ/i.test(n))return 'Invesco QQQ (Nasdaq 100)';
-  n=n.split(' · ')[0].replace(/\b(COM|CMN|CAP STK CL [A-C]|CL [A-C]|CLASS [A-C]|NEW|ORD|SHS|ADR)\b/gi,'').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|GROUP|LLC|LP|SA|AG|NV)\b\.?/gi,'').replace(/[,.]+/g,' ').replace(/\s+/g,' ').trim();
+  n=n.split(' · ')[0].replace(/\s+NEW$/i,'').replace(/\b(COM|CMN|CAP STK CL [A-C]|CL [A-C]|CLASS [A-C]|ORD|SHS|ADR)\b/gi,'').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|GROUP|LLC|LP|SA|AG|NV)\b\.?/gi,'').replace(/[,.]+/g,' ').replace(/\s+/g,' ').trim();
   return n.split(' ').map(function(w){return /^(ETF|SPDR|QQQ|USD|US|AMD|IBM|AT&T|TR|S&P|\d+)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();}).join(' ');
 }
 function f13Merge(top){
