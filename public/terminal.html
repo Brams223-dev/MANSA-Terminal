@@ -8879,13 +8879,16 @@ function renderSM_Recent(){
   if(ACT.err)h+='<div style="font-size:9px;color:var(--red)">Source indisponible : '+insTxt(ACT.err)+' · <a href="#" onclick="insRetry();return false" style="color:var(--gold2)">↻ réessayer</a></div>';
   else if(!ACT.data)h+='<div style="font-size:9px;color:var(--dim)">Chargement des dépôts SEC en cours…</div>';
   else{
-    var all=(ACT.data.d||[]).concat(ACT.data.g||[]).map(function(o){var up=insTxt(o.filer).toUpperCase();o.big=ACT_BIG.some(function(k){return up.indexOf(k)>=0;});return o;});
-    all.sort(function(a,b){return (b.big?1:0)-(a.big?1:0)||(b.date||'').localeCompare(a.date||'');});
-    var rows2=all.slice(0,16);
-    h+='<table class="f13-tb"><tr><th>DATE</th><th>ENTREPRISE</th><th>INVESTISSEUR</th><th>TYPE</th></tr>';
-    rows2.forEach(function(o){var lk=/^https:\/\/www\.sec\.gov\//.test(o.link)?o.link:'#',nw=/\/A\b/.test(o.form);
-      h+='<tr><td>'+f13Date(o.date)+'</td><td style="color:var(--text)">'+insTxt(o.company)+'</td><td>'+(o.big?'⭐ ':'')+insTxt(o.filer)+'</td><td><a href="'+lk+'" target="_blank" rel="noopener" style="color:var(--gold2)">'+(o.kind==='D'?'13D':'13G')+(nw?' · mise à jour':' · nouveau')+' ▸</a></td></tr>';});
-    h+='</table><div style="margin-top:8px;font-size:8.5px;color:var(--dim)">« Nouveau » = premier dépôt de cet investisseur sur cette entreprise. « Mise à jour » = il a changé sa part (hausse ou baisse : ouvre le lien pour voir le détail). Beaucoup de petites sociétés apparaissent : c\'est normal.</div>';
+    var rows2=(ACT.data.rows||[]).slice(0,16),fp=function(x){return String(x).replace('.',',')+' %';};
+    h+='<table class="f13-tb"><tr><th>DATE</th><th>ACTION CONCERNÉE</th><th>INVESTISSEUR</th><th>CE QU\'IL A FAIT</th></tr>';
+    rows2.forEach(function(o){
+      var lk=/^https:\/\/www\.sec\.gov\//.test(o.link)?o.link:'#',pc=(o.pct==null?null:Math.round(o.pct*10)/10),pv=(o.prevPct==null?null:Math.round(o.prevPct*10)/10),what;
+      if(o.amend&&pc!=null&&pv!=null){var df=pc-pv;
+        what=(pc<1&&pv>=5)?'<span class="f13-pill s">▼ A (presque) tout vendu</span> '+fp(pv)+' → '+fp(pc):(df>0.05?'<span class="f13-pill b">▲ A augmenté sa part</span> '+fp(pv)+' → '+fp(pc):(df<-0.05?'<span class="f13-pill s">▼ A réduit sa part</span> '+fp(pv)+' → '+fp(pc):'<span class="f13-pill z">= Quasi inchangé</span> '+fp(pc)));}
+      else if(!o.amend)what='<span class="f13-pill b">★ Nouveau</span> '+(pc!=null?'détient '+fp(pc):'vient de dépasser 5 %');
+      else what=(pc!=null?'Détient '+fp(pc)+' <span style="color:var(--dim)">(sens non lisible)</span>':'<span style="color:var(--dim)">voir le détail</span>');
+      h+='<tr><td>'+f13Date(o.date)+'</td><td style="color:var(--text)">'+(o.ticker?'<b>'+insTxt(o.ticker)+'</b> · ':'')+insTxt(f13Nice(o.company))+'</td><td>'+(o.big?'⭐ ':'')+insTxt(o.filer)+' <span style="color:var(--dim)">('+(o.kind==='D'?'13D':'13G')+')</span></td><td>'+what+' <a href="'+lk+'" target="_blank" rel="noopener" style="color:var(--gold2)">▸</a></td></tr>';});
+    h+='</table><div style="margin-top:8px;font-size:8.5px;color:var(--dim)">Lis chaque ligne ainsi : <b style="color:var(--text)">qui</b> a bougé sur <b style="color:var(--text)">quelle action</b>, et <b style="color:var(--text)">de combien</b> (« 26,7 % → 28,9 % » = sa part est passée de 26,7 % à 28,9 % de la société). Le pourcentage et le sens viennent des documents officiels de la SEC. Le ▸ ouvre le dépôt. Beaucoup de petites sociétés apparaissent : c\'est normal.</div>';
   }
   h+='</div><div style="font-size:8.5px;color:var(--dim);margin:4px 0 20px">Sources : SEC EDGAR (formulaires 4, 13D, 13G). Ce n\'est pas du conseil en investissement. Les données sont publiques et réelles ; le délai légal est de 2 jours ouvrés (dirigeants) et de 5 jours ouvrés (13D).</div></div>';
   return h;

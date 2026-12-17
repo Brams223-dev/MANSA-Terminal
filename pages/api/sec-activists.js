@@ -41,8 +41,8 @@ function parseAtom(xml, kind) {
 }
 
 function parseDoc(xml) {
-  const pcts = tagAll(xml, 'percentOfClass').map(parseFloat).filter(x => !isNaN(x))
-  const shs = tagAll(xml, 'aggregateAmountOwned').map(parseFloat).filter(x => !isNaN(x))
+  const pcts = tagAll(xml, 'percentOfClass').concat(tagAll(xml, 'classPercent')).map(parseFloat).filter(x => !isNaN(x))
+  const shs = tagAll(xml, 'aggregateAmountOwned').concat(tagAll(xml, 'reportingPersonBeneficiallyOwnedAggregateNumberOfShares')).map(parseFloat).filter(x => !isNaN(x))
   const ic = tag(tag(xml, 'issuerInfo') || xml, 'issuerCIK') || tag(xml, 'issuerCik')
   return {
     issuerCik: ic ? String(parseInt(ic, 10)) : '',
