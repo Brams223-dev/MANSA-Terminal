@@ -873,7 +873,7 @@ body{padding-top:22px;}
 .f13-radar h3{font-family:var(--fd);font-size:12px;color:#fff;margin:0 0 2px}
 .f13-radar p{font-size:8.5px;color:var(--dim);margin:0 0 12px}
 .f13-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.f13-row{display:grid;grid-template-columns:130px 1fr 38px;align-items:center;gap:8px;font-size:9px;margin-bottom:6px;color:var(--text)}
+.f13-row{display:grid;grid-template-columns:130px 1fr 100px;align-items:center;gap:8px;font-size:9px;margin-bottom:6px;color:var(--text)}
 .f13-row .t{height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
 .f13-row .t i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:f13Fill .8s cubic-bezier(.2,.7,.2,1) both}
 .f13-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8728,7 +8728,7 @@ function f13Stocks(idxs){
   return {n:n,list:Object.keys(m).map(function(k){return {n:k,b:m[k].buy,s:m[k].sell};})};
 }
 function f13Row(o,v,col,i,mx,tot){
-  return '<div class="f13-row"><span class="nm" title="'+o.n+'">'+o.n+'</span><span class="t"><i style="width:'+Math.max(6,Math.round(v/(mx||1)*100))+'%;background:'+col+';animation-delay:'+(i*70)+'ms"></i></span><b style="color:'+col+'">'+v+'<span style="color:var(--dim);font-weight:400">/'+tot+'</span></b></div>';
+  return '<div class="f13-row"><span class="nm" title="'+o.n+'">'+o.n+'</span><span class="t"><i style="width:'+Math.max(6,Math.round(v/(mx||1)*100))+'%;background:'+col+';animation-delay:'+(i*70)+'ms"></i></span><b style="color:'+col+';font-size:9px;white-space:nowrap">'+v+'<span style="color:var(--dim);font-weight:400"> sur '+tot+' · '+Math.round(v/tot*100)+' %</span></b></div>';
 }
 function f13Radar(title,sub,idxs){
   var r=f13Stocks(idxs),tot=idxs.reduce(function(t,gi){return t+F13_GROUPS[gi][3].length;},0);
@@ -8736,11 +8736,14 @@ function f13Radar(title,sub,idxs){
   if(!r.n){return h+'<div style="font-size:9px;color:var(--dim)">Chargement des dépôts SEC en cours…</div></div>';}
   var buy=r.list.filter(function(o){return o.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,5);
   var sell=r.list.filter(function(o){return o.s>0;}).sort(function(a,b){return b.s-a.s;}).slice(0,5);
-  h+='<div style="font-size:8.5px;color:var(--gold2);margin-bottom:10px">'+r.n+' acteur'+(r.n>1?'s':'')+' chargé'+(r.n>1?'s':'')+' sur '+tot+' · chaque chiffre = nombre d\'acteurs qui ont bougé cette action</div><div class="f13-cols">';
-  h+='<div><div style="font-size:9px;color:var(--green);margin-bottom:8px;font-weight:700">▲ ILS ACHÈTENT</div>'+(buy.map(function(o,i){return f13Row(o,o.b,'var(--green)',i,buy[0].b,r.n);}).join('')||'<div style="font-size:9px;color:var(--dim)">Aucun achat net</div>')+'</div>';
-  h+='<div><div style="font-size:9px;color:var(--red);margin-bottom:8px;font-weight:700">▼ ILS VENDENT</div>'+(sell.map(function(o,i){return f13Row(o,o.s,'var(--red)',i,sell[0].s,r.n);}).join('')||'<div style="font-size:9px;color:var(--dim)">Aucune vente nette</div>')+'</div></div>';
-  var lecture=(buy[0]?'Ils achètent surtout <b style="color:var(--text)">'+buy[0].n+'</b>':'')+(buy[0]&&sell[0]?' et ':'')+(sell[0]?'vendent surtout <b style="color:var(--text)">'+sell[0].n+'</b>':'')+'.';
-  h+='<div style="margin-top:10px;font-size:9px;color:var(--dim);padding:8px 10px;background:var(--s2);border-radius:6px">💡 <b style="color:var(--text)">En clair :</b> '+lecture+' Plus le chiffre est proche du total, plus ils sont d\'accord.</div></div>';
+  var b0=buy[0],s0=sell[0],mx=Math.max(b0?b0.b:0,s0?s0.s:0),share=Math.round(mx/r.n*100);
+  var split=r.list.filter(function(o){return o.b>=2&&o.s>=2;}).sort(function(a,b){return (b.b+b.s)-(a.b+a.s);}).slice(0,3).map(function(o){return o.n;});
+  var verdict=share>=60?'<b style="color:var(--green)">Fort accord</b> : une majorité fait la même chose.':(share>=40?'<b style="color:var(--gold2)">Accord moyen</b> : une partie des acteurs va dans le même sens.':'<b style="color:var(--dim)">Pas de consensus</b> : les acteurs ne font pas la même chose, aucun mouvement ne ressort vraiment.');
+  h+='<div style="font-size:9px;line-height:1.7;margin-bottom:10px;padding:8px 10px;border-radius:6px;background:var(--s2)">'+verdict+' Le plus net : '+(b0&&(!s0||b0.b>=s0.s)?'<b style="color:var(--green)">'+b0.n+' acheté</b> par '+b0.b+' acteurs sur '+r.n:(s0?'<b style="color:var(--red)">'+s0.n+' vendu</b> par '+s0.s+' acteurs sur '+r.n:'rien'))+'.'+(split.length?'<br>🤷 Avis partagés (certains achètent, d\'autres vendent) : <b style="color:var(--text)">'+split.join(', ')+'</b>.':'')+'</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);margin-bottom:10px">'+r.n+' acteur'+(r.n>1?'s':'')+' lu'+(r.n>1?'s':'')+' sur '+tot+' · « 7 sur 19 » = 7 acteurs sur 19 ont bougé cette action</div><div class="f13-cols">';
+  h+='<div><div style="font-size:9px;color:var(--green);margin-bottom:8px;font-weight:700">▲ ILS ONT ACHETÉ (ce trimestre)</div>'+(buy.map(function(o,i){return f13Row(o,o.b,'var(--green)',i,buy[0].b,r.n);}).join('')||'<div style="font-size:9px;color:var(--dim)">Aucun achat net</div>')+'</div>';
+  h+='<div><div style="font-size:9px;color:var(--red);margin-bottom:8px;font-weight:700">▼ ILS ONT VENDU (ce trimestre)</div>'+(sell.map(function(o,i){return f13Row(o,o.s,'var(--red)',i,sell[0].s,r.n);}).join('')||'<div style="font-size:9px;color:var(--dim)">Aucune vente nette</div>')+'</div></div>';
+  h+='<div style="margin-top:10px;font-size:8.5px;color:var(--dim)">Repère : 60 % et plus = fort accord · 40 à 60 % = accord moyen · moins de 40 % = pas de consensus. Seules les 10 plus grosses positions de chaque acteur sont comptées.</div></div>';
   return h;
 }
 function renderSM_13F(){
