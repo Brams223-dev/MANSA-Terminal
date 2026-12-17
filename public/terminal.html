@@ -8681,15 +8681,21 @@ function f13Bias(d){
   var t=b+z+s||1;return {b:b/t*100,z:z/t*100,s:s/t*100};
 }
 function f13Stocks(){
+  /* une seule voix par acteur et par action : on additionne la variation de valeur de toutes ses lignes (ex. Alphabet classes A et C) */
   var m={};
   F13_GROUPS.forEach(function(g){g[3].forEach(function(x){var d=F13.data[x[1]];if(!d)return;
-    d.top.forEach(function(r){var n=r.name.split(' · ')[0];if(/ETF|TR$|TRUST|ISHARES|SPDR|INVESCO|VANGUARD/i.test(n))return;
-      var o=m[n]||(m[n]={buy:0,sell:0});
-      if(r.move==='ACHAT'||r.move==='NOUVEAU')o.buy++;else if(r.move==='VENTE')o.sell++;});});});
+    var per={};
+    d.top.forEach(function(r){var n=r.name.split(' · ')[0].replace(/ (COM|CMN|CL [A-C]|CAP STK CL [A-C]|CLASS [A-C])$/i,'');
+      if(/ETF|TR$|TRUST|ISHARES|SPDR|INVESCO|VANGUARD/i.test(n))return;
+      if(r.pct==null||r.move==='STABLE')return;
+      var delta=r.value-r.value/(1+r.pct/100);
+      per[n]=(per[n]||0)+delta;});
+    Object.keys(per).forEach(function(n){var o=m[n]||(m[n]={buy:0,sell:0});if(per[n]>0)o.buy++;else if(per[n]<0)o.sell++;});
+  });});
   return Object.keys(m).map(function(k){return {n:k,b:m[k].buy,s:m[k].sell};});
 }
-function f13Row(o,v,col,i){
-  return '<div class="f13-row"><span class="nm" title="'+o.n+'">'+o.n+'</span><span class="t"><i style="width:'+Math.min(100,v*34)+'%;background:'+col+';animation-delay:'+(i*70)+'ms"></i></span><b style="color:'+col+'">'+v+'</b></div>';
+function f13Row(o,v,col,i,mx){
+  return '<div class="f13-row"><span class="nm" title="'+o.n+'">'+o.n+'</span><span class="t"><i style="width:'+Math.max(6,Math.round(v/(mx||1)*100))+'%;background:'+col+';animation-delay:'+(i*70)+'ms"></i></span><b style="color:'+col+'">'+v+'</b></div>';
 }
 function renderSM_13F(){
   f13Ensure();
@@ -8717,9 +8723,9 @@ function renderSM_13F(){
     var buy=st.filter(function(o){return o.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,6);
     var sell=st.filter(function(o){return o.s>0;}).sort(function(a,b){return b.s-a.s;}).slice(0,6);
     h+='<div class="f13-radar"><h3>📈 Radar des actions</h3><p>Combien d\'acteurs chargés ont acheté ou vendu chaque action (sur leurs 10 plus grosses positions).</p><div class="f13-cols"><div><div style="font-size:8.5px;color:var(--green);margin-bottom:8px;letter-spacing:.1em">LES PLUS ACHETÉES</div>'
-      +(buy.map(function(o,i){return f13Row(o,o.b,'var(--green)',i);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')
+      +(buy.map(function(o,i){return f13Row(o,o.b,'var(--green)',i,buy[0].b);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')
       +'</div><div><div style="font-size:8.5px;color:var(--red);margin-bottom:8px;letter-spacing:.1em">LES PLUS VENDUES</div>'
-      +(sell.map(function(o,i){return f13Row(o,o.s,'var(--red)',i);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')+'</div></div></div>';
+      +(sell.map(function(o,i){return f13Row(o,o.s,'var(--red)',i,sell[0].s);}).join('')||'<div style="font-size:9px;color:var(--dim)">—</div>')+'</div></div></div>';
   }
   h+='<div class="f13-grid">';
   var idx=0;
