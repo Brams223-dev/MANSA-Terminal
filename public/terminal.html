@@ -1637,7 +1637,7 @@ body{padding-top:22px;}
 <!-- PTL STRATÉGIES PANEL -->
 <div class="panel" id="p-ptl">
   <div class="p-title">
-    <div class="p-title-left"><span class="p-title-icon">⚡</span><div><div class="p-title-text">PTL STRATÉGIES — PROCESS TRADING LIFE</div><div class="p-title-sub">Structure Protocol · Multi TF Ichimoku · Swing Action Market</div></div></div>
+    <div class="p-title-left"><span class="p-title-icon">⚡</span><div><div class="p-title-text">PTL STRATÉGIES — PROCESS TRADING LIFE</div><div class="p-title-sub">Structure Protocol · Multi-Timeframe · Trend Momentum</div></div></div>
     <span class="badge badge-gold">PTL</span>
   </div>
 
@@ -2101,16 +2101,16 @@ body{padding-top:22px;}
         <div class="leg-card" style="margin-bottom:10px">
           <div class="leg-card-title">📐 S1 — Multi-Timeframe (MTF)</div>
           <div class="leg-row"><span class="leg-key">Instruments</span><span class="leg-val">Majeures Forex + Métaux (EUR/USD, GBP/USD, XAU/USD…)</span></div>
-          <div class="leg-row"><span class="leg-key">Timeframes</span><span class="leg-val">Analyse W1/Monthly pour biais → D1 pour structure → H4 pour entrée</span></div>
+          <div class="leg-row"><span class="leg-key">Timeframes</span><span class="leg-val">Ligne de tendance sur H1 à D1 → figure sur M15 à H4 (au moins deux fois plus courte)</span></div>
           <div class="leg-row"><span class="leg-key">Critères auto</span><span class="leg-val">① COT institutionnel aligné ② DMX extrême contrarien ③ Saisonnalité favorable ④ Signal composite haussier/baissier</span></div>
-          <div class="leg-row"><span class="leg-key">Confirmation</span><span class="leg-val">Trendline break, EMA100 non sur-extension, pattern (ETEi, double top/bottom) → manuel sur chart</span></div>
+          <div class="leg-row"><span class="leg-key">Confirmation</span><span class="leg-val">Figure (double creux, ETEi, drapeau) qui rebondit sur la ligne · clôture au-delà de la ligne de cou · EMA 100 · 7 h–22 h · RR ≥ 2,5 → manuel sur chart</span></div>
         </div>
         <div class="leg-card" style="margin-bottom:10px">
           <div class="leg-card-title">🏗️ S2 — Structure Protocol</div>
           <div class="leg-row"><span class="leg-key">Instruments</span><span class="leg-val">Crosses Forex (EUR/GBP, EUR/AUD, GBP/JPY…)</span></div>
-          <div class="leg-row"><span class="leg-key">Timeframes</span><span class="leg-val">D1 structure principale → H4 structure interne → H1/H4 entrée</span></div>
+          <div class="leg-row"><span class="leg-key">Timeframes</span><span class="leg-val">M30, H1, H2 ou H4 · une seule unité de temps pour tout le trade</span></div>
           <div class="leg-row"><span class="leg-key">Critères auto</span><span class="leg-val">① COT cross aligné ② DMX extrême cross ③ Deux paires de la cross alignées ④ Signal composite fort</span></div>
-          <div class="leg-row"><span class="leg-key">Logique</span><span class="leg-val">Identifier une structure externe (range/tendance D1) puis une structure interne (H4) dans le même sens pour timing précis</span></div>
+          <div class="leg-row"><span class="leg-key">Logique</span><span class="leg-val">Structure 1 (tendance initiale) puis structure 2 sur la même unité · cassure en clôture · EMA 100 du bon côté · RR ≥ 2,5</span></div>
         </div>
         <div class="leg-card" style="margin-bottom:10px">
           <div class="leg-card-title">📈 S3 — Swing Action Market</div>
@@ -6910,7 +6910,7 @@ function renderS2(){
   var mod=results.filter(function(x){return x.sc.pts===x.sc.max-1;});
   var watch=results.filter(function(x){return x.sc.pts===x.sc.max-2;});
 
-  var h='<div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6"><strong style="color:var(--text)">Stratégie Structure Protocol</strong> — M30 → H8 · Ancienne tendance + reversal · Breakout zone clé · MA100 plate/direction · RR min 2.5</div>';
+  var h='<div style="font-size:10px;color:var(--dim);margin-bottom:12px;line-height:1.6"><strong style="color:var(--text)">Stratégie Structure Protocol</strong> — M30 → H4 · Ancienne tendance + reversal · Breakout zone clé · MA100 plate/direction · RR min 2.5</div>';
 
   if(strong.length){
     h+='<div style="font-size:9px;font-weight:700;color:var(--green);letter-spacing:.1em;margin-bottom:8px">🔥 SETUPS FORTS — '+strong.length+' paire(s)</div>';
@@ -7048,7 +7048,7 @@ var TAB_GUIDE={
  'fx':{t:'FOREX',w:'Le scanner du marché des devises. Pour chaque paire (EUR/USD, USD/JPY…), il note de 0 à 100 à quel point les signaux sont d\'accord entre eux.',u:'Commence par TOP SETUPS : ce sont les paires les mieux notées aujourd\'hui. Plus le score est haut, plus il y a de signaux dans le même sens. Clique sur une paire pour le détail. Ce n\'est pas un ordre d\'achat : confirme toujours sur le graphique.',g:[['Paire','Deux devises comparées. EUR/USD = combien de dollars vaut un euro.'],['Long / Short','Long = tu paries sur la hausse. Short = tu paries sur la baisse.'],['Score de confluence','Note sur 100 : on additionne les points de plusieurs signaux (COT, DMX, saisonnalité, signal technique, force des devises). Plus ils concordent, plus le score est haut.'],['COT / DMX','Deux indicateurs de positionnement : voir les onglets COT et DMX.'],['Force des devises','Classe les devises de la plus forte à la plus faible. On cherche à acheter une forte contre une faible.']]},
  'indices':{t:'DEVISES',w:'Cet onglet mesure la force de chaque grande devise (dollar, euro, yen, livre, dollar australien) pour savoir laquelle est forte et laquelle est faible en ce moment.',u:'Repère la devise la plus forte et la plus faible, puis regarde la paire qui les combine : acheter la forte contre la faible donne souvent les meilleurs mouvements. Par exemple, si le dollar est fort et le yen faible, on regarde USD/JPY à l\'achat.',g:[['DXY, EXY, GXY, JXY, AXY','Indices qui résument la force d\'une devise : DXY = dollar, EXY = euro, GXY = livre sterling, JXY = yen, AXY = dollar australien.'],['Indice synthétique','Indice calculé à partir de plusieurs paires : on ne peut pas l\'acheter directement.']]},
  'charts':{t:'CHARTS',w:'Les graphiques de prix en direct (TradingView) pour analyser un marché.',u:'Choisis un actif et une unité de temps, ajoute des indicateurs, puis cherche tes niveaux d\'entrée. Tu peux afficher plusieurs graphiques en même temps.',g:[['Bougies','Chaque bougie montre l\'ouverture, la clôture, le plus haut et le plus bas d\'une période.'],['Unité de temps (M15, H4, D1)','Durée d\'une bougie : M15 = 15 minutes, H4 = 4 heures, D1 = 1 jour.'],['EMA','Moyenne mobile : une ligne qui lisse le prix et montre la tendance.'],['Ichimoku','Indicateur japonais qui montre en un coup d\'œil la tendance, les supports et les résistances.']]},
- 'ptl':{t:'STRATS',w:'Ici, ce sont les règles de tes 3 stratégies PTL expliquées en détail : quand entrer, quoi vérifier, où placer son risque. C\'est le mode d\'emploi à lire avant de trader.',u:'Lis la stratégie qui t\'intéresse, puis garde sa checklist sous les yeux avant chaque trade. Pour voir les opportunités en direct, va dans SETUPS PTL.',g:[['Structure Protocol','Stratégie basée sur la structure du marché (zones clés, cassures).'],['Multi-TF Ichimoku','Stratégie qui regarde plusieurs unités de temps avec l\'indicateur Ichimoku.'],['Swing Action','Trades de quelques jours à quelques semaines, sur des actions.'],['RR (risque/rendement)','Ce que tu peux gagner par rapport à ce que tu risques. RR 2 = tu vises 2 € pour 1 € risqué.']]},
+ 'ptl':{t:'STRATS',w:'Ici, ce sont les règles de tes 3 stratégies PTL expliquées en détail : quand entrer, quoi vérifier, où placer son risque. C\'est le mode d\'emploi à lire avant de trader.',u:'Lis la stratégie qui t\'intéresse, puis garde sa checklist sous les yeux avant chaque trade. Pour voir les opportunités en direct, va dans SETUPS PTL.',g:[['Structure Protocol','Stratégie basée sur la structure du marché (zones clés, cassures).'],['Multi-Timeframe','Une ligne de tendance sur une grande unité, une figure qui rebondit dessus sur une petite unité, entrée à la cassure de la ligne de cou.'],['Trend Momentum','Achat en M30 à la cassure d\'une résistance touchée au moins 2 fois, sur les paires en yen et l\'or, avec un calendrier par marché.'],['RR (risque/rendement)','Ce que tu peux gagner par rapport à ce que tu risques. RR 2 = tu vises 2 € pour 1 € risqué.']]},
  'setups':{t:'SETUPS PTL',w:'Cet onglet repère pour toi les opportunités du moment selon les 3 stratégies PTL : Multi-TF, Structure Protocol et Swing Action. Il te dit quelles paires remplissent les conditions.',u:'Choisis une stratégie, puis regarde les setups marqués FORT : ce sont ceux où toutes les conditions sont validées. Ouvre ensuite le graphique pour confirmer avant d\'entrer. Les données se mettent à jour toutes les 15 minutes. C\'est une aide, pas un ordre d\'achat.',g:[['Setup','Une situation de marché qui correspond aux critères d\'une stratégie.'],['Critères validés (ex. 4/4)','Nombre de conditions remplies : 4/4 = toutes.'],['Confirmer sur le graphique','Vérifier visuellement le prix avant d\'entrer : l\'outil signale, c\'est toi qui décides.']]},
  'ia':{t:'MANSA IA',w:'Un assistant IA qui analyse un marché pour toi : contexte macro, setups techniques, lecture des news.',u:'Pose une question ou choisis un actif, et lis l\'analyse comme un avis complémentaire, jamais comme un ordre à exécuter.',g:[['Macro','Tout ce qui concerne l\'économie globale : taux, inflation, emploi, banques centrales.']]},
  'actions':{t:'ACTIONS US & EU',w:'Les actions américaines et européennes, classées par catégories : croissance (tech, IA) et dividendes.',u:'Parcours les cartes : chacune donne le prix, la variation, une note sur 100 et le secteur. Le bouton IA ouvre une analyse, le bouton graphique ouvre le cours.',g:[['Action','Une part d\'une entreprise cotée en bourse.'],['Growth (croissance)','Entreprises qui grandissent vite et réinvestissent leurs profits, souvent la tech.'],['Dividende','Part des bénéfices qu\'une entreprise verse à ses actionnaires.'],['Score /100','Note résumée de l\'action selon l\'outil. À utiliser comme repère, pas comme certitude.'],['Grade A, B, C, D','A = la meilleure note, D = la plus faible.']]},
@@ -9334,8 +9334,8 @@ function renderIndicesPanel(){
 var PTL_STRAT='ds';
 var PTL_STRATS=[
   {id:'ds',   label:'🏗️ Structure Protocol'},
-  {id:'ichi', label:'🌊 Multi TF Ichimoku'},
-  {id:'swing',label:'📈 Swing Action Market'},
+  {id:'ichi', label:'📐 Multi-Timeframe'},
+  {id:'swing',label:'📈 Trend Momentum'},
 ];
 
 function renderPTL(id){
@@ -9534,43 +9534,42 @@ function renderPTL_DS(){
   return h;
 }
 
-function renderPTL_Ichi(){
+function renderPTL_Ichi(){ /* id gardé « ichi » pour le journal existant : c'est la stratégie Multi-Timeframe */
   var h='';
   // ── En-tête ──
   h+='<div style="background:linear-gradient(135deg,rgba(0,204,204,.06) 0%,var(--s1) 100%);border:1px solid rgba(0,204,204,.2);border-radius:10px;padding:16px 18px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:6px">🌊 ICHIMOKU MULTI-TIMEFRAME <span style="font-size:9px;background:rgba(0,204,204,.12);border:1px solid rgba(0,204,204,.3);color:var(--cyan);padding:2px 8px;border-radius:3px;margin-left:8px">= Multi-TF Strategy (PTL)</span></div>';
-  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Lecture du nuage Ichimoku sur <strong style="color:var(--text)">W1 → D1 → H4</strong> simultanément. Signal idéal = 3 TF dans le Kumo dans le même sens + COT institutionnel aligné + Force devises. Se combine avec Structure Protocol pour le timing H1.</div>';
+  h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:6px">📐 MULTI-TIMEFRAME <span style="font-size:9px;background:rgba(0,204,204,.12);border:1px solid rgba(0,204,204,.3);color:var(--cyan);padding:2px 8px;border-radius:3px;margin-left:8px">Ligne de tendance + figure · M15 à H4</span></div>';
+  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Sur une <strong style="color:var(--text)">grande unité</strong> (H1 à D1), une ligne de tendance tient. Sur une <strong style="color:var(--text)">petite unité</strong> (M15 à H4, au moins deux fois plus courte), une figure vient rebondir sur cette ligne. On entre à la <strong style="color:var(--text)">cassure de la ligne de cou</strong>, EMA 100 du bon côté, avec un ratio d\'au moins 2,5.</div>';
   h+='</div>';
 
-  // ── Scanner live ──
+  // ── Contexte (pas un signal de la stratégie) ──
   h+='<div style="background:var(--s1);border:1px solid rgba(0,204,204,.25);border-radius:8px;padding:14px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:10px">⚡ SCANNER ICHIMOKU LIVE <span style="font-size:8px;color:var(--dim);font-family:var(--fm)">[COT W1 + Force devises + Saisonnalité = score automatique]</span></div>';
-  h+=tHead(['Paire','COT W1','Force Base','Saisonnalité','Score Ichi','Signal']);
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:4px">🧭 CONTEXTE MARCHÉ <span style="font-size:8px;color:var(--dim);font-family:var(--fm)">[COT + force des devises + saisonnalité]</span></div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);margin-bottom:10px">Contexte seulement : ces colonnes ne font pas partie des règles Multi-Timeframe et ne remplacent pas la figure sur le graphique.</div>';
+  h+=tHead(['Paire','COT W1','Force Base','Saisonnalité','Contexte','Lecture']);
   ['EUR/USD','GBP/USD','USD/JPY','EUR/JPY','GBP/JPY','XAU/USD','EUR/GBP','AUD/USD'].forEach(function(pair){
-    // Utiliser SETUPS_FX si disponible (vraies données), sinon FX statique
     var sf=SETUPS_FX.find(function(f){return f.p===pair;});
     var fx=FX.find(function(f){return f.p===pair;});
     if(!sf&&!fx)return;
     var cotD=sf?sf.cotD:(fx?fx.cot:'—');
-    var baseStr=sf?sf.baseStr:50;
+    var baseStr=sf&&typeof sf.baseStr==='number'?sf.baseStr:null;
     var sig=sf?sf.sig:(fx?fx.sig:'Neutre');
     var saison=sf?sf.saison:getSaison(pair);
     var cotOk=cotD==='Long'||cotD==='Short';
-    var forceOk=baseStr>=60||baseStr<=40;
-    var saisonOk=saison!=='neu';
+    var forceOk=baseStr!==null&&(baseStr>=60||baseStr<=40);
     var saisonAligned=((sig==='Haussier'&&saison==='bull')||(sig==='Baissier'&&saison==='bear'));
     var s=0;
     if(cotOk)s+=35;if(forceOk)s+=35;if(saisonAligned)s+=30;
     var sCol=s>=70?'var(--green)':s>=40?'var(--gold)':'var(--dim)';
-    var label=s>=70?'🌊 SETUP':s>=40?'⏳ Attendre':'⚪ Faible';
+    var label=s>=70?'Contexte porteur':s>=40?'Mitigé':'Faible';
     var cotCol=cotD==='Long'?'var(--green)':cotD==='Short'?'var(--red)':'var(--dim)';
-    var bCol=baseStr>=60?'var(--green)':baseStr<=40?'var(--red)':'var(--gold)';
+    var bCol=baseStr===null?'var(--dim)':baseStr>=60?'var(--green)':baseStr<=40?'var(--red)':'var(--gold)';
     var szLabel=saison==='bull'?'📈 Fav.':saison==='bear'?'📉 Défav.':'— Neutre';
     var szCol=saison==='bull'?'var(--green)':saison==='bear'?'var(--red)':'var(--dim)';
     h+=tRow([
       '<strong style="color:var(--gold);cursor:pointer" onclick="showFXDetail(\''+pair+'\')">'+pair+'</strong>',
       '<span style="color:'+cotCol+';font-weight:700">'+cotD+'</span>',
-      '<span style="color:'+bCol+';font-weight:700">'+baseStr+'%</span>',
+      '<span style="color:'+bCol+';font-weight:700">'+(baseStr===null?'—':baseStr+'%')+'</span>',
       '<span style="color:'+szCol+'">'+szLabel+'</span>',
       '<div style="display:flex;align-items:center;gap:4px"><div style="width:40px;height:6px;background:var(--s3);border-radius:2px;overflow:hidden"><div style="height:100%;width:'+s+'%;background:'+sCol+'"></div></div><span style="font-size:8px;color:'+sCol+';font-weight:700">'+s+'%</span></div>',
       '<span style="font-weight:700;color:'+sCol+'">'+label+'</span>'
@@ -9581,25 +9580,25 @@ function renderPTL_Ichi(){
   // ── Checklist + Process ──
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:12px">✅ CHECKLIST MULTI-TF</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:12px">✅ CHECKLIST MULTI-TIMEFRAME</div>';
   h+=makeChecklist('ichi',[
-    {l:'COT W1 institutionnel aligné',sub:'Hedge funds dans le sens de la paire visée'},
-    {l:'Force devises favorables (écart ≥ 15)',sub:'Base forte / Quote faible (ou inverse pour short)'},
-    {l:'Saisonnalité mensuelle favorable',sub:'Historique du mois = même direction que la position'},
-    {l:'Nuage W1 clairement dans le sens',sub:'Prix au-dessus (bull) ou en-dessous (bear) du Kumo'},
-    {l:'Nuage D1 confirme le biais',sub:'Futur Kumo D1 en expansion dans le bon sens'},
-    {l:'Tenkan > Kijun H4 (bull) ou < (bear)',sub:'Croisement Tenkan/Kijun H4 comme déclencheur'},
-    {l:'Chikou libre — pas de résistance',sub:'La Lagging Span H4 ne bute pas sur une structure'},
-    {l:'Ratio R/R ≥ 2.5 · SL sous Kijun H4',sub:'Stop sous le Kijun H4 · TP prochain nuage D1'},
+    {l:'Grande unité (H1 à D1) : ligne de tendance qui tient',sub:'Achat : ligne sous au moins deux creux · jamais cassée en clôture'},
+    {l:'Petite unité au moins deux fois plus courte',sub:'M15, M30, H1, H2 ou H4 sous la grande unité'},
+    {l:'Une figure vient rebondir sur la ligne',sub:'Double creux · épaule-tête-épaule inversé · drapeau (inverse pour la vente)'},
+    {l:'Clôture au-delà de la ligne de cou',sub:'Cassure légère : attendre une bougie de plus · cassure très forte : attendre le retour sur la ligne de cou, sinon pas de trade'},
+    {l:'Bougie de cassure franche',sub:'Clôture dans la bonne moitié de la bougie, pas de doji'},
+    {l:'EMA 100 de la petite unité du bon côté',sub:'Sous le prix pour un achat, au-dessus pour une vente'},
+    {l:'Entrée entre 7 h et 22 h (Paris)',sub:'Hors de cette plage : pas de trade'},
+    {l:'Ratio ≥ 2,5 jusqu\'à l\'objectif',sub:'Stop sous le dernier creux · objectif au départ du dernier mouvement (précédent plus haut)'},
   ],'var(--cyan)');
   h+='</div>';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:10px">⏱️ PROCESS TOP-DOWN ICHIMOKU</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:10px">⏱️ PROCESS MULTI-TIMEFRAME</div>';
   [
-    {tf:'📅 W1',role:'Biais macro',act:'COT + Saisonnalité + position vs Kumo W1'},
-    {tf:'📆 D1',role:'Confirmation',act:'Nuage D1 dans le sens W1 · Chikou D1 libre'},
-    {tf:'⏰ H4',role:'Structure & timing',act:'Tenkan/Kijun croisement · prix vs Kijun · Chikou H4'},
-    {tf:'⏱ H1',role:'Entrée',act:'Break trendline H1 dans le sens H4 · SL Kijun H4'},
+    {tf:'📆 H1 → D1',role:'Grande unité',act:'Tracer la ligne de tendance (au moins deux impacts) · elle ne doit jamais avoir été cassée en clôture'},
+    {tf:'⏰ M15 → H4',role:'Petite unité',act:'Au moins deux fois plus courte · attendre qu\'une figure vienne rejeter la ligne'},
+    {tf:'⏰ Même UT',role:'Déclencheur',act:'Clôture au-delà de la ligne de cou · EMA 100 du bon côté · 7 h à 22 h'},
+    {tf:'⏱ Même UT',role:'Entrée & gestion',act:'Stop sous le dernier creux · objectif au précédent plus haut · ratio ≥ 2,5'},
   ].forEach(function(s){
     h+='<div style="display:flex;gap:10px;margin-bottom:7px;padding:8px 10px;background:var(--s2);border-radius:5px">'
       +'<div style="font-size:9px;font-weight:700;color:var(--cyan);min-width:68px;flex-shrink:0">'+s.tf+' <span style="color:var(--dim);font-weight:400;font-size:8px">'+s.role+'</span></div>'
@@ -9607,23 +9606,23 @@ function renderPTL_Ichi(){
       +'</div>';
   });
   h+='<div style="margin-top:12px;padding:10px;background:rgba(0,204,204,.06);border:1px solid rgba(0,204,204,.2);border-radius:6px">';
-  h+='<div style="font-size:8px;color:var(--cyan);font-weight:700;margin-bottom:6px">⚙️ PARAMÈTRES ICHIMOKU PTL</div>';
-  [['Tenkan-Sen','9 périodes'],['Kijun-Sen','26 périodes'],['Senkou Span B','52 périodes'],['Déplacement','26 périodes']].forEach(function(p){
-    h+='<div style="display:flex;justify-content:space-between;font-size:8px;margin-bottom:3px"><span style="color:var(--dim)">'+p[0]+'</span><span style="color:var(--text);font-weight:700">'+p[1]+'</span></div>';
+  h+='<div style="font-size:8px;color:var(--cyan);font-weight:700;margin-bottom:6px">🎯 FIGURES ACCEPTÉES</div>';
+  [['Double creux / double sommet','Deux creux proches, cassure de la ligne de cou'],['Épaule-tête-épaule inversé','Tête sous les épaules, cassure de la ligne de cou'],['Drapeau','Petite correction après une impulsion, cassure dans le sens de la ligne']].forEach(function(p){
+    h+='<div style="font-size:8px;margin-bottom:4px"><span style="color:var(--text);font-weight:700">'+p[0]+'</span><span style="color:var(--dim)"> · '+p[1]+'</span></div>';
   });
   h+='</div></div></div>';
 
-  // ── Règles de gestion ──
+  // ── Gestion ──
   h+='<div style="background:rgba(0,204,204,.04);border:1px solid rgba(0,204,204,.15);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:10px">💰 GESTION PTL — MULTI-TF ICHIMOKU</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--cyan);margin-bottom:10px">💰 GESTION PTL — MULTI-TIMEFRAME</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
   [
-    {l:'Risque / Trade',v:'1% std · 2% si 🔥'},
-    {l:'R/R minimum',v:'2.5 · Objectif 4.5+'},
-    {l:'SL placement',v:'Sous Kijun H4'},
-    {l:'TP principal',v:'Nuage D1 opposé'},
-    {l:'Pyramiding',v:'+1 lot si +1R validé'},
-    {l:'Max exposition',v:'3 trades · 6% total'},
+    {l:'Risque / Trade',v:'1 % fixe'},
+    {l:'R/R minimum',v:'2,5 · sous 2,5 = pas de trade'},
+    {l:'Entrée',v:'Clôture de cassure de la ligne de cou'},
+    {l:'SL placement',v:'Sous le dernier creux de la figure'},
+    {l:'TP',v:'Départ du dernier mouvement'},
+    {l:'Heures',v:'7 h à 22 h (Paris)'},
   ].forEach(function(r){
     h+='<div style="background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:8px 10px">'
       +'<div style="color:var(--dim);font-size:8px;margin-bottom:3px">'+r.l+'</div>'
@@ -9631,86 +9630,88 @@ function renderPTL_Ichi(){
       +'</div>';
   });
   h+='</div></div>';
-  attachScoreListener('ichi',8,['🌊 SETUP ICHIMOKU VALIDÉ — Chercher l\'entrée H1','⏳ Attendre confirmation supplémentaire','❌ Setup incomplet — ne pas trader']);
+  attachScoreListener('ichi',8,['📐 SETUP VALIDE — Entrer à la cassure de la ligne de cou','⏳ Attendre confirmation','❌ Setup incomplet — ne pas trader']);
   return h;
 }
 
-function renderPTL_Swing(){
+/* Trend Momentum : mêmes réglages que le labo AI SWING LAB. Jours : 0 = lundi. Mois : 1 = janvier. */
+var TM_MARKETS=[
+  {p:'EUR/JPY',days:[0,1,2,3,4],ban:[1,3,7]},
+  {p:'AUD/JPY',days:[0,1,2,3,4],ban:[1,3,5,6,7,8,9]},
+  {p:'GBP/JPY',days:[0,1,2],ban:[6,7,8,9,10]},
+  {p:'USD/JPY',days:[0,1,2,3],ban:[1,4,5,7]},
+  {p:'CAD/JPY',days:[1,3,4],ban:[6,7,8,9,11]},
+  {p:'XAU/USD',days:[0,1,2,3,4],ban:[2,5,6,9,10]},
+];
+function renderPTL_Swing(){ /* id gardé « swing » pour le journal existant : c'est la stratégie Trend Momentum */
   var h='';
+  var J=['Lun','Mar','Mer','Jeu','Ven'],M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  var now=new Date(),today=(now.getDay()+6)%7,month=now.getMonth()+1;
   // ── En-tête ──
   h+='<div style="background:linear-gradient(135deg,rgba(68,136,255,.06) 0%,var(--s1) 100%);border:1px solid rgba(68,136,255,.2);border-radius:10px;padding:16px 18px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--blue);margin-bottom:6px">📈 SWING ACTION MARKET <span style="font-size:9px;background:rgba(68,136,255,.12);border:1px solid rgba(68,136,255,.3);color:var(--blue);padding:2px 8px;border-radius:3px;margin-left:8px">Actions US/EU · H4 · Daily</span></div>';
-  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Actions à fort momentum (croissance US/EU). Entrée sur <strong style="color:var(--text)">patterns techniques</strong> : Double Bottom, ÉTÉi, Triangle, Drapeau. MA100 plate ou en direction. Cible : 15–30% · RR min 2:1.</div>';
+  h+='<div style="font-family:var(--fd);font-size:15px;font-weight:800;color:var(--blue);margin-bottom:6px">📈 TREND MOMENTUM <span style="font-size:9px;background:rgba(68,136,255,.12);border:1px solid rgba(68,136,255,.3);color:var(--blue);padding:2px 8px;border-radius:3px;margin-left:8px">M30 · Achat seulement · Paires en yen + or</span></div>';
+  h+='<div style="font-size:9.5px;color:var(--dim);line-height:1.8">Cassure à l\'achat d\'une <strong style="color:var(--text)">zone de résistance touchée au moins 2 fois</strong>, dans une tendance haussière (prix au-dessus des moyennes 100 et 150). Stop sur la moyenne 100, objectif fixe à <strong style="color:var(--text)">3 R</strong>. Chaque marché a ses <strong style="color:var(--text)">jours autorisés et ses mois interdits</strong>.</div>';
   h+='</div>';
 
-  // ── Scanner Actions ──
+  // ── Calendrier par marché (calculé sur la date du jour) ──
   h+='<div style="background:var(--s1);border:1px solid rgba(68,136,255,.25);border-radius:8px;padding:14px;margin-bottom:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:10px">⚡ WATCHLIST SWING PTL <span style="font-size:8px;color:var(--dim);font-family:var(--fm)">[Score Buffett + Saisonnalité + W%R]</span></div>';
-  h+=tHead(['Action','Secteur','Score Buffett','Saisonnalité','W%R','Signal']);
-  SETUPS_ACTIONS.forEach(function(d){
-    var sc=scoreS3(d);
-    var sCol=sc.pts>=3?'var(--green)':sc.pts>=2?'var(--gold)':'var(--dim)';
-    var sig=sc.pts>=3?'🔥 FORT':sc.pts>=2?'⚡ Modéré':'⚪ Faible';
-    var szCol=d.saison==='bull'?'var(--green)':d.saison==='bear'?'var(--red)':'var(--dim)';
-    var szL=d.saison==='bull'?'📈 Fav.':d.saison==='bear'?'📉 Déf.':'— Neutre';
-    var wprCol=d.wpr<=-80?'var(--green)':d.wpr>=-20?'var(--red)':'var(--dim)';
-    var bufCol=d.buf>=8?'var(--green)':d.buf>=6?'var(--gold)':'var(--dim)';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:4px">📅 CALENDRIER PAR MARCHÉ</div>';
+  h+='<div style="font-size:8.5px;color:var(--dim);margin-bottom:10px">Un trade n\'est pris que si le jour est autorisé ET le mois n\'est pas interdit pour ce marché. Aujourd\'hui : '+(today<5?J[today]:'week-end')+' · '+M[month-1]+'.</div>';
+  h+=tHead(['Marché','Jours autorisés','Mois interdits','Aujourd\'hui']);
+  TM_MARKETS.forEach(function(m){
+    var ok=m.days.indexOf(today)>=0&&m.ban.indexOf(month)<0;
+    var why=today>4?'Week-end':m.ban.indexOf(month)>=0?'Mois interdit':m.days.indexOf(today)<0?'Jour non autorisé':'Autorisé';
     h+=tRow([
-      '<div><div style="font-size:10px;font-weight:700;color:var(--gold)">'+d.p+'</div><div style="font-size:8px;color:var(--dim)">'+d.n+'</div></div>',
-      '<span style="font-size:8px;color:var(--dim)">'+(d.secteur||'Tech')+'</span>',
-      '<span style="color:'+bufCol+';font-weight:700">'+d.buf+'/10</span>',
-      '<span style="color:'+szCol+'">'+szL+'</span>',
-      '<span style="color:'+wprCol+';font-weight:700">'+d.wpr.toFixed(0)+'</span>',
-      '<span style="font-weight:700;color:'+sCol+'">'+sig+'</span>'
+      '<strong style="color:var(--gold)">'+m.p+'</strong>',
+      '<span style="color:var(--text)">'+m.days.map(function(d){return J[d];}).join(' · ')+'</span>',
+      '<span style="color:var(--red)">'+m.ban.map(function(x){return M[x-1];}).join(' · ')+'</span>',
+      '<span style="font-weight:700;color:'+(ok?'var(--green)':'var(--dim)')+'">'+(ok?'✅ ':'⛔ ')+why+'</span>'
     ]);
   });
   h+='</tbody></table></div></div>';
 
-  // ── Checklist + Patterns ──
+  // ── Checklist + Process ──
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:12px">✅ CHECKLIST SWING ACTION</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:12px">✅ CHECKLIST TREND MOMENTUM</div>';
   h+=makeChecklist('sw',[
-    {l:'W%R ≤ −80 (survente prononcée)',sub:'Williams %R H4/Daily en zone extrême bearish'},
-    {l:'Score Buffett ≥ 7/10',sub:'Qualité fondamentale : croissance, moat, bilan sain'},
-    {l:'Saisonnalité haussière du mois',sub:'Oct–Nov : saison de force pour les actions US/EU'},
-    {l:'MA100 plate ou orientée haut',sub:'La MA100 Daily n\'est pas en sur-extension baissière'},
-    {l:'Pattern technique identifié',sub:'Double Bottom · ETEi · Triangle · Drapeau · Cup&H'},
-    {l:'Cassure en clôture bougie H4/Daily',sub:'Pas de fausse cassure — attendre la clôture'},
-    {l:'Volume en hausse sur la cassure',sub:'Volume > moyenne 20j = confirmation institutionnelle'},
-    {l:'R/R ≥ 2:1 · SL sous dernier bas',sub:'SL sous le pattern · TP prochain niveau de résistance'},
+    {l:'Marché de la liste, unité M30',sub:'EUR/JPY · AUD/JPY · GBP/JPY · USD/JPY · CAD/JPY · or'},
+    {l:'Jour autorisé et mois non interdit',sub:'Voir le calendrier du marché ci-dessus'},
+    {l:'Tendance haussière',sub:'Clôture au-dessus de la moyenne 100 et de la moyenne 150 (moyennes simples)'},
+    {l:'Zone de résistance touchée au moins 2 fois',sub:'Plus haut sommet de corps des 150 dernières bougies · rebonds à 1 ATR maximum, espacés d\'au moins 3 bougies'},
+    {l:'Zone au-dessus de la moyenne 100',sub:'Sinon le stop serait au-dessus de l\'entrée'},
+    {l:'Bougie haussière qui clôture au-dessus de la zone',sub:'Première clôture au-dessus · entrée à l\'ouverture suivante'},
+    {l:'Aucune position déjà ouverte sur ce marché',sub:'Une seule position à la fois par marché'},
+    {l:'Stop sur la moyenne 100 · objectif 3 R',sub:'Stop laissé en place jusqu\'à la sortie'},
   ],'var(--blue)');
   h+='</div>';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:10px">🎯 PATTERNS PTL SWING</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:10px">⏱️ PROCESS TREND MOMENTUM</div>';
   [
-    {p:'Double Bottom',when:'Après tendance baissière · 2 creux au même niveau',rr:'2.5–4'},
-    {p:'ÉTÉi (ETEi)',when:'Tête-épaules inverse · Cassure de la ligne de cou',rr:'3–5'},
-    {p:'Triangle ascendant',when:'Bases plates + sommets croissants · Compression',rr:'2–3.5'},
-    {p:'Drapeau haussier',when:'Après impulsion forte · Correction courte avant suite',rr:'2–4'},
-    {p:'Cup & Handle',when:'Arrondi base → cassure handle · Volumes décroissants',rr:'3–6'},
-  ].forEach(function(pt){
-    h+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--s2);border-radius:5px;border-left:2px solid rgba(68,136,255,.4)">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">'
-      +'<span style="font-size:9.5px;font-weight:700;color:var(--blue)">'+pt.p+'</span>'
-      +'<span style="font-size:8px;background:rgba(68,136,255,.1);color:var(--blue);padding:1px 6px;border-radius:2px">RR '+pt.rr+'</span>'
-      +'</div>'
-      +'<div style="font-size:8px;color:var(--dim)">'+pt.when+'</div>'
+    {s:'1. Filtre',act:'Le marché est dans la liste, le jour est autorisé et le mois n\'est pas interdit'},
+    {s:'2. Tendance',act:'En M30, le prix est au-dessus des moyennes 100 et 150'},
+    {s:'3. Zone',act:'Repérer la résistance touchée au moins 2 fois sur les 150 dernières bougies'},
+    {s:'4. Cassure',act:'Bougie haussière qui clôture au-dessus de la zone : entrée à l\'ouverture suivante'},
+    {s:'5. Gestion',act:'Stop sur la moyenne 100, objectif 3 R, rien d\'autre à faire'},
+  ].forEach(function(st){
+    h+='<div style="display:flex;gap:10px;margin-bottom:7px;padding:8px 10px;background:var(--s2);border-radius:5px;border-left:2px solid rgba(68,136,255,.4)">'
+      +'<div style="font-size:9px;font-weight:700;color:var(--blue);min-width:62px;flex-shrink:0">'+st.s+'</div>'
+      +'<div style="font-size:8.5px;color:var(--dim)">'+st.act+'</div>'
       +'</div>';
   });
   h+='</div></div>';
 
   // ── Gestion ──
   h+='<div style="background:rgba(68,136,255,.04);border:1px solid rgba(68,136,255,.15);border-radius:8px;padding:14px">';
-  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:10px">💰 GESTION PTL — SWING ACTION</div>';
+  h+='<div style="font-family:var(--fd);font-size:10px;color:var(--blue);margin-bottom:10px">💰 GESTION PTL — TREND MOMENTUM</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
   [
-    {l:'Risque / Trade',v:'1% std · 2% si 🔥'},
-    {l:'R/R minimum',v:'2:1 · Objectif 3–6'},
-    {l:'SL placement',v:'Sous pattern (last low)'},
-    {l:'TP partiel 1',v:'+1R → déplacer SL BE'},
-    {l:'TP partiel 2',v:'+2R → trailing stop'},
-    {l:'Max exposition',v:'3 actions · 6% total'},
+    {l:'Risque / Trade',v:'1 % fixe'},
+    {l:'Sens',v:'Achat seulement'},
+    {l:'Entrée',v:'Ouverture après la clôture de cassure'},
+    {l:'SL placement',v:'Sur la moyenne 100'},
+    {l:'TP',v:'3 R fixe · stop laissé en place'},
+    {l:'Positions',v:'Une à la fois par marché'},
   ].forEach(function(r){
     h+='<div style="background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:8px 10px">'
       +'<div style="color:var(--dim);font-size:8px;margin-bottom:3px">'+r.l+'</div>'
@@ -9718,7 +9719,7 @@ function renderPTL_Swing(){
       +'</div>';
   });
   h+='</div></div>';
-  attachScoreListener('sw',8,['🔥 SWING VALIDÉ — Attendre le pattern puis entrer','⏳ Surveiller — manque 1-2 critères','❌ Setup incomplet — passer à la prochaine']);
+  attachScoreListener('sw',8,['📈 SETUP VALIDE — Entrer à l\'ouverture suivante','⏳ Attendre la cassure','❌ Setup incomplet — passer au marché suivant']);
   return h;
 }
 
