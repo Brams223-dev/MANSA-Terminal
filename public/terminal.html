@@ -8936,6 +8936,7 @@ function renderSM_Dark(){
 }
 
 function renderSM_CB(){
+  cbLoadLive();
   var h='';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px">';
   h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏛️ BIAIS DES BANQUES CENTRALES <span style="font-size:8px;color:var(--dim)">[Hawkish = Taux en hausse → Devise forte | Dovish = Taux en baisse → Devise faible]</span></div>';
@@ -8953,10 +8954,9 @@ function renderSM_CB(){
       +'<div style="text-align:right"><div style="font-size:8px;color:var(--dim)">'+cb.bank+'</div>'
       +'<div style="font-size:9px;font-weight:700;color:var(--text)">'+cb.cur+'</div></div>'
       +'</div>'
-      +'<div style="font-family:var(--fd);font-size:11px;font-weight:700;color:'+bCol+';margin-bottom:4px">'+bIcon+' '+cb.bias+'</div>'
-      +'<div style="font-size:9px;color:var(--text);margin-bottom:4px">'+cb.rate+'</div>'
-      +'<div style="font-size:7.5px;color:var(--dim);margin-bottom:6px">Prochain : '+cb.next+'</div>'
-      +'<div style="font-size:7.5px;color:var(--dim);line-height:1.6;border-top:1px solid var(--border);padding-top:6px">'+cb.desc+'</div>'
+      +'<div style="font-family:var(--fd);font-size:11px;font-weight:700;color:'+bCol+';margin-bottom:4px">'+(CB_LIVE.state==='done'?bIcon+' '+cb.bias:'…')+'</div>'
+      +'<div style="font-size:9px;color:var(--text);margin-bottom:4px">'+(CB_LIVE.state==='done'?cb.rate:'…')+'</div>'
+      +'<div style="font-size:7.5px;color:var(--dim);line-height:1.6;border-top:1px solid var(--border);padding-top:6px">'+(CB_LIVE.state==='done'?cb.desc:'Chargement des taux réels…')+'</div>'
       +(cs?'<div style="margin-top:6px;font-size:8px;font-weight:700;color:'+cs.col+'">Force : '+cs.score+'/100</div>':'')
       +'</div>';
   });
@@ -8975,7 +8975,7 @@ function renderSM_CB(){
    V23 — MATRICE DE CORRÉLATION 10×10
    ============================================================ */
 var CORR_PAIRS=['EUR/USD','GBP/USD','USD/JPY','USD/CHF','AUD/USD','USD/CAD','NZD/USD','XAU/USD','BTC/USD','US500'];
-var CORR_DATA=[
+var CORR_STATIC=[
   // EUR/USD  GBP/USD  USD/JPY  USD/CHF  AUD/USD  USD/CAD  NZD/USD  XAU/USD  BTC/USD  US500
   [  1.00,    0.87,   -0.76,   -0.89,    0.71,   -0.68,    0.65,    0.52,    0.31,    0.42 ],  // EUR/USD
   [  0.87,    1.00,   -0.69,   -0.82,    0.74,   -0.61,    0.70,    0.48,    0.28,    0.38 ],  // GBP/USD
@@ -9003,7 +9003,7 @@ function corrColor(v){
 function renderCorrelationMatrix(){
   var h='';
   h+='<div style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:14px;margin-bottom:14px;margin-top:14px">';
-  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:10px">📊 MATRICE DE CORRÉLATION — 30 JOURS <span style="font-size:8px;color:var(--dim)">[+1=Corrélation parfaite | -1=Corrélation inverse | 0=Indépendant]</span></div>';
+  h+='<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:10px">📊 MATRICE DE CORRÉLATION — VALEURS FIXES DE RÉFÉRENCE (non calculées en direct) <span style="font-size:8px;color:var(--dim)">[+1=Corrélation parfaite | -1=Corrélation inverse | 0=Indépendant]</span></div>';
   h+='<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:8px;white-space:nowrap;width:100%">';
   // Header row
   h+='<thead><tr><th style="padding:4px 6px;color:var(--dim);text-align:left;border-bottom:1px solid var(--border)"></th>';
@@ -9011,7 +9011,7 @@ function renderCorrelationMatrix(){
     h+='<th style="padding:4px 5px;color:var(--dim);font-weight:600;text-align:center;border-bottom:1px solid var(--border);font-size:7px">'+p.replace('/','<br/>')+'</th>';
   });
   h+='</tr></thead><tbody>';
-  CORR_DATA.forEach(function(row,i){
+  CORR_STATIC.forEach(function(row,i){
     h+='<tr><td style="padding:4px 6px;color:var(--text);font-weight:600;font-size:7.5px;border-right:1px solid var(--border)">'+CORR_PAIRS[i]+'</td>';
     row.forEach(function(v,j){
       var col=corrColor(v);
@@ -13377,9 +13377,42 @@ var CENTRAL_BANKS = [
   {name:'BCEAO',            abbr:'BCEAO', flag:'🌍', rate:3.50, prev:3.50, trend:'stable', next:'Dec 2025',    bias:'NEUTRE',   biasCl:'var(--dim)',   impact:'XOF',  note:'Zone UEMOA. Stabilité monétaire région Afrique de l\'Ouest.'},
 ];
 
+var CB_AREA={'Fed':'US','BCE':'XM','BoE':'GB','BoJ':'JP','SNB':'CH','RBA':'AU','BoC':'CA','RBNZ':'NZ','PBoC':'CN'};
+var CB_LIVE={state:'idle',src:'',asOf:''};
+function cbBiasOf(b){
+  var n=b.net12m;
+  if(n>0.1) return {bias:'HAWKISH',cl:'var(--green)',trend:'hausse'};
+  if(n<-0.1) return {bias:'DOVISH',cl:'var(--red)',trend:'baisse'};
+  return {bias:'NEUTRE',cl:'var(--dim)',trend:'stable'};
+}
+function cbLoadLive(){
+  if(CB_LIVE.state==='loading'||CB_LIVE.state==='done') return;
+  CB_LIVE.state='loading';
+  fetch('/api/policy-rates').then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok){CB_LIVE.state='fail';CB_LIVE.err=(d&&d.error)||'';}
+    else{
+      CB_LIVE.state='done';CB_LIVE.src=d.source;CB_LIVE.asOf=d.asOf;
+      CENTRAL_BANKS.forEach(function(c){
+        var a=CB_AREA[c.abbr],b=a&&d.banks[a];
+        c.live=!!b;
+        if(b){var z=cbBiasOf(b);c.rate=b.rate;c.prev=b.prev;c.trend=z.trend;c.bias=z.bias;c.biasCl=z.cl;c.asOf=b.asOf;c.lastChange=b.lastChange;
+          c.note=b.lastChange?('Dernier changement : '+b.lastChange.date+' ('+(b.lastChange.bp>0?'+':'')+b.lastChange.bp+' pb)'):'Aucun changement sur la période suivie';}
+      });
+      CB_BIAS.forEach(function(c){
+        var cb=CENTRAL_BANKS.filter(function(x){return x.abbr===c.bank;})[0];
+        if(cb&&cb.live){c.rate=cb.rate.toFixed(2)+'%';c.bias=cb.bias==='HAWKISH'?'Hawkish':cb.bias==='DOVISH'?'Dovish':'Neutre';c.desc=cb.note;}
+        else{c.rate='n/d';c.bias='Neutre';c.desc='Pas de source publique à jour pour cette banque';}
+        c.next='—';
+      });
+    }
+    CENTRAL_BANKS.forEach(function(c){if(CB_LIVE.state!=='done'){c.live=false;}});
+    if(typeof SM_TAB!=='undefined'&&SM_TAB==='cb'&&typeof showSMTab==='function')showSMTab('cb');
+  }).catch(function(){CB_LIVE.state='fail';});
+}
 function renderCentralBankRates(){
+  cbLoadLive();
   var h = '';
-  h += '<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏦 TAUX DIRECTEURS — BANQUES CENTRALES <span style="font-size:8px;color:var(--dim);font-family:var(--fm)">[Mise à jour: Oct 2025]</span></div>';
+  h += '<div style="font-family:var(--fd);font-size:11px;color:var(--gold2);margin-bottom:6px">🏦 TAUX DIRECTEURS — BANQUES CENTRALES <span style="font-size:8px;color:var(--dim);font-family:var(--fm)"><span id="cb-src">'+(CB_LIVE.state==='done'?'[Source : '+CB_LIVE.src+' · données au '+CB_LIVE.asOf+']':CB_LIVE.state==='fail'?'[⚠ Source indisponible — aucun chiffre affiché]':'[chargement des taux réels…]')+'</span></span></div>';
   h += '<div style="font-size:9px;color:var(--dim);margin-bottom:14px;line-height:1.7">Les banques centrales fixent les <strong style="color:var(--text)">taux directeurs</strong> (coût de l\'argent). Un taux élevé attire les capitaux étrangers → devise forte. Un taux en baisse → devise affaiblie. Suivre ces taux = comprendre la direction fondamentale des devises.</div>';
 
   // Summary cards taux
@@ -13391,8 +13424,8 @@ function renderCentralBankRates(){
     h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">';
     h += '<span style="font-size:10px">'+b.flag+' <span style="color:var(--gold2);font-weight:700">'+b.abbr+'</span></span>';
     h += '<span style="font-size:8px;color:'+b.biasCl+';font-weight:700">'+b.bias+'</span></div>';
-    h += '<div style="font-family:var(--fd);font-size:18px;color:var(--text);font-weight:700">'+b.rate.toFixed(2)+'<span style="font-size:10px;color:var(--dim)">%</span></div>';
-    h += '<div style="font-size:8px;color:'+trendCol+'">'+trendIcon+' Préc: '+b.prev.toFixed(2)+'% · Impact: <span style="color:var(--gold2)">'+b.impact+'</span></div>';
+    h += '<div style="font-family:var(--fd);font-size:18px;color:var(--text);font-weight:700">'+(b.live?b.rate.toFixed(2)+'<span style="font-size:10px;color:var(--dim)">%</span>':'<span style="color:var(--dim)">n/d</span>')+'</div>';
+    h += '<div style="font-size:8px;color:'+trendCol+'">'+(b.live?trendIcon+' Préc: '+b.prev.toFixed(2)+'%':'pas de source à jour')+' · Impact: <span style="color:var(--gold2)">'+b.impact+'</span></div>';
     h += '</div>';
   });
   h += '</div>';
@@ -13408,18 +13441,18 @@ function renderCentralBankRates(){
     var bg = i%2===0?'transparent':'rgba(255,255,255,.02)';
     var trendIcon = b.trend==='hausse'?'▲ hausse':b.trend==='baisse'?'▼ baisse':'━ stable';
     var trendCol = b.trend==='hausse'?'var(--green)':b.trend==='baisse'?'var(--red)':'var(--dim)';
-    var diff = (b.rate - b.prev).toFixed(2);
+    var diff = b.live?(b.rate - b.prev).toFixed(2):'0';
     var diffStr = diff > 0 ? '+'+diff : diff;
     h += '<tr style="background:'+bg+';border-bottom:1px solid var(--border3)">';
     h += '<td style="padding:8px;color:var(--text);font-weight:600">'+b.name+'</td>';
     h += '<td style="padding:8px;font-size:14px">'+b.flag+'</td>';
-    h += '<td style="padding:8px;color:var(--gold);font-family:var(--fd);font-size:13px;font-weight:700">'+b.rate.toFixed(2)+'%</td>';
-    h += '<td style="padding:8px;color:var(--dim)">'+b.prev.toFixed(2)+'% <span style="color:'+(diff>0?'var(--green)':'var(--red)')+'">'+diffStr+'</span></td>';
+    h += '<td style="padding:8px;color:var(--gold);font-family:var(--fd);font-size:13px;font-weight:700">'+(b.live?b.rate.toFixed(2)+'%':'n/d')+'</td>';
+    h += '<td style="padding:8px;color:var(--dim)">'+(b.live?b.prev.toFixed(2)+'% <span style="color:'+(diff>0?'var(--green)':'var(--red)')+'">'+diffStr+'</span>':'—')+'</td>';
     h += '<td style="padding:8px;color:'+trendCol+'">'+trendIcon+'</td>';
-    h += '<td style="padding:8px;color:var(--blue)">'+b.next+'</td>';
-    h += '<td style="padding:8px"><span style="color:'+b.biasCl+';font-weight:700">'+b.bias+'</span></td>';
+    h += '<td style="padding:8px;color:var(--dim)">'+(b.live?'voir site officiel':'—')+'</td>';
+    h += '<td style="padding:8px"><span style="color:'+b.biasCl+';font-weight:700">'+(b.live?b.bias:'—')+'</span></td>';
     h += '<td style="padding:8px;color:var(--gold2);font-weight:700">'+b.impact+'</td>';
-    h += '<td style="padding:8px;color:var(--dim);font-size:8px;max-width:200px">'+b.note+'</td>';
+    h += '<td style="padding:8px;color:var(--dim);font-size:8px;max-width:200px">'+(b.live?b.note:'Aucune source publique à jour — rien d\'affiché plutôt qu\'un chiffre faux')+'</td>';
     h += '</tr>';
   });
   h += '</tbody></table>';
