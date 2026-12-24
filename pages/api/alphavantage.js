@@ -3,7 +3,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { function: fn, symbol, from_symbol, to_symbol, interval, outputsize } = req.query;
-  const key = process.env.ALPHA_VANTAGE_KEY || '74XWAYG15W146E4D';
+  const key = process.env.ALPHA_VANTAGE_KEY || '';
 
   try {
     let params = new URLSearchParams({ apikey: key });

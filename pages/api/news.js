@@ -3,7 +3,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { q, category, pageSize } = req.query;
-  const key = process.env.NEWS_API_KEY || '9f292efc16a5436c8d05a4dc692fe773';
+  const key = process.env.NEWS_API_KEY || '';
 
   try {
     const query = q || 'forex OR trading OR "gold" OR "bitcoin" OR "S&P 500" OR "Federal Reserve" OR "BCE"';

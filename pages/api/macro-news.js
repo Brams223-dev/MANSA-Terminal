@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { category, currency, pageSize = 20 } = req.query;
-  const newsKey = process.env.NEWS_API_KEY || '9f292efc16a5436c8d05a4dc692fe773';
+  const newsKey = process.env.NEWS_API_KEY || '';
 
   // Requêtes optimisées par catégorie
   const queries = {

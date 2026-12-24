@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { action } = req.query;
-  const avKey = process.env.ALPHA_VANTAGE_KEY || '74XWAYG15W146E4D';
+  const avKey = process.env.ALPHA_VANTAGE_KEY || '';
 
   try {
     if (action === 'rates') {
