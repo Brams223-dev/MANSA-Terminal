@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const d = await getPolicyRates()
     res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=43200')
-    res.status(200).json({ ok: true, source: 'BIS', ...d, updated: new Date().toISOString() })
+    res.status(200).json({ ok: true, ...d, updated: new Date().toISOString() })
   } catch (e) {
     res.status(200).json({ ok: false, error: String(e && e.message || e) })
   }
